@@ -34,7 +34,7 @@ ScrollBar {
     contentItem: Rectangle {
         implicitWidth: 7
         radius: width / 2
-        color: control.pressed ? "#9E9E9E" : (control.hovered ? "#BDBDBD" : "#D6D6D6")
+        color: control.pressed ? Theme.scrollbarThumbPressed : (control.hovered ? Theme.scrollbarThumbHover : Theme.scrollbarThumb)
         visible: control.size < 1.0
 
         Behavior on color {

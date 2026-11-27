@@ -18,10 +18,10 @@ RowLayout {
     property var track: null
     property bool isPlaying: false
     property bool backgroundIsLight: true
-    property color buttonFillColor: "#212121"
-    property color buttonIconColor: "white"
-    property color controlHoverColor: Qt.rgba(0, 0, 0, 0.1)
-    property color controlPressedColor: Qt.rgba(0, 0, 0, 0.2)
+    property color buttonFillColor: Theme.textPrimary
+    property color buttonIconColor: Theme.surface
+    property color controlHoverColor: Theme.hoverOverlay
+    property color controlPressedColor: Theme.pressedOverlay
     // A plain JS function reference (root.blendToward on
     // NowPlayingPanel.qml) rather than duplicating the same blend math
     // here -- passed straight through since QML properties can hold a

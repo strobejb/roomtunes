@@ -51,12 +51,12 @@ Popup {
 
     background: Rectangle {
         radius: 10
-        color: "white"
+        color: Theme.popupBackground
 
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
-            shadowColor: "#33000000"
+            shadowColor: Theme.shadowPopup
             shadowBlur: 0.6
             shadowVerticalOffset: 4
         }
@@ -86,8 +86,8 @@ Popup {
                 anchors.fill: parent
                 radius: 6
                 color: crossfadeMouseArea.pressed
-                    ? "#D0D0D0"
-                    : (crossfadeMouseArea.containsMouse ? "#F0F0F0" : "transparent")
+                    ? Theme.pressed
+                    : (crossfadeMouseArea.containsMouse ? Theme.hover : "transparent")
             }
 
             Text {
@@ -96,7 +96,7 @@ Popup {
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Crossfade")
                 font.pixelSize: 13
-                color: "#212121"
+                color: Theme.textPrimary
             }
 
             Rectangle {
@@ -108,7 +108,7 @@ Popup {
                 height: 18
                 radius: height / 2
                 antialiasing: true
-                color: menu.zone && menu.zone.crossfadeEnabled ? "#4CAF50" : "#D0D0D0"
+                color: menu.zone && menu.zone.crossfadeEnabled ? Theme.positive : Theme.toggleOff
 
                 Behavior on color {
                     ColorAnimation { duration: 120 }
@@ -119,7 +119,7 @@ Popup {
                     height: 14
                     radius: 7
                     antialiasing: true
-                    color: "white"
+                    color: Theme.toggleKnob
                     y: 2
                     x: menu.zone && menu.zone.crossfadeEnabled ? crossfadeSwitch.width - width - 2 : 2
 
@@ -150,7 +150,7 @@ Popup {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 height: 1
-                color: "#E0E0E0"
+                color: Theme.divider
             }
         }
 
@@ -188,8 +188,8 @@ Popup {
             anchors.fill: parent
             radius: 6
             color: rowMouseArea.pressed
-                ? "#D0D0D0"
-                : (rowMouseArea.containsMouse ? "#F0F0F0" : "transparent")
+                ? Theme.pressed
+                : (rowMouseArea.containsMouse ? Theme.hover : "transparent")
         }
 
         Text {
@@ -200,7 +200,7 @@ Popup {
             anchors.verticalCenter: parent.verticalCenter
             text: row.text
             font.pixelSize: 13
-            color: "#212121"
+            color: Theme.textPrimary
             elide: Text.ElideRight
         }
 

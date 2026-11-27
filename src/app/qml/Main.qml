@@ -21,7 +21,7 @@ ApplicationWindow {
     // WM_NCCALCSIZE). GNOME/KDE have no equivalent, so they go fully
     // frameless and RoomTunes draws its own chrome instead.
     flags: PlatformChrome.isWindows ? Qt.Window : (Qt.Window | Qt.FramelessWindowHint)
-    color: PlatformChrome.isWindows ? "#EAEAEA" : "transparent"
+    color: PlatformChrome.isWindows ? Theme.windowBackground : "transparent"
 
     readonly property bool maximizedOrFullScreen:
         visibility === Window.Maximized || visibility === Window.FullScreen
@@ -168,6 +168,14 @@ ApplicationWindow {
     // window consistently without each caller wiring itself into Main.
     readonly property bool anyActionMenuOpen: ActionMenuState.openCount > 0
 
+    // Persisted light/dark/system choice (app menu's ThemeSwitcher) drives
+    // the Theme singleton's palette selection.
+    Binding {
+        target: Theme
+        property: "mode"
+        value: appSettings.themeMode
+    }
+
     onSelectedZoneChanged: {
         if (selectedZone) {
             selectedZone.refreshTransportState()
@@ -204,13 +212,13 @@ ApplicationWindow {
             anchors.fill: parent
             anchors.margins: window.shadowMargin
             radius: window.contentRadius
-            color: "#EAEAEA"
+            color: Theme.windowBackground
             clip: true
 
             layer.enabled: PlatformChrome.isKde && !window.maximizedOrFullScreen
             layer.effect: MultiEffect {
                 shadowEnabled: true
-                shadowColor: "#40000000"
+                shadowColor: Theme.shadowWindow
                 shadowBlur: 0.7
                 shadowVerticalOffset: 3
             }
@@ -459,7 +467,7 @@ ApplicationWindow {
                                     id: browseSettingsButton
                                     anchors.right: parent.right
                                     anchors.verticalCenter: parent.verticalCenter
-                                    iconSource: "../resources/icons/settings.svg"
+                                    iconSource: Theme.icon("settings")
                                     onPressed: browseSettingsMenu.open()
                                 }
 
@@ -490,7 +498,7 @@ ApplicationWindow {
         Rectangle {
             id: overlayDim
             anchors.fill: parent
-            color: "#40000000"
+            color: Theme.overlayDim
             opacity: 0
             visible: opacity > 0 || window.anyActionMenuOpen
 

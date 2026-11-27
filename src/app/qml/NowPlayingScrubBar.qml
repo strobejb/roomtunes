@@ -10,7 +10,7 @@ Item {
 
     property var zone // ZonePlayer* -- null when no zone is selected
     property var track: null
-    property color contrastColor: "#212121"
+    property color contrastColor: Theme.textPrimary
     property int stationHorizontalAlignment: Text.AlignHCenter
     // True while NowPlayingPanel.qml's volume pill is expanded -- the
     // scrub bar's own content hides rather than being fought over the

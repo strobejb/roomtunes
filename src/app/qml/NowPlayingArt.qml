@@ -16,7 +16,7 @@ Item {
         antialiasing: true
         layer.enabled: true
         layer.samples: 4
-        color: "#BDBDBD"
+        color: Theme.placeholderBackground
         visible: artImage.status !== RoundedImage.Ready
     }
 
@@ -33,6 +33,6 @@ Item {
         visible: artImage.status !== RoundedImage.Ready
         text: "♪"
         font.pixelSize: parent.width * 0.33
-        color: "#7A7A7A"
+        color: Theme.placeholderForeground
     }
 }

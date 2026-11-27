@@ -25,11 +25,11 @@ ColumnLayout {
     property var track // MediaItem* -- null when nothing's loaded
     property bool isPlaying: false
     property bool backgroundIsLight: true
-    property color contrastColor: "#212121"
-    property color buttonFillColor: "#212121"
-    property color buttonIconColor: "white"
-    property color controlHoverColor: Qt.rgba(0, 0, 0, 0.1)
-    property color controlPressedColor: Qt.rgba(0, 0, 0, 0.2)
+    property color contrastColor: Theme.textPrimary
+    property color buttonFillColor: Theme.textPrimary
+    property color buttonIconColor: Theme.surface
+    property color controlHoverColor: Theme.hoverOverlay
+    property color controlPressedColor: Theme.pressedOverlay
     property var blendToward
 
     // Overridden by NowPlayingPanel.qml with the real measured

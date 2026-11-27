@@ -26,12 +26,12 @@ Popup {
 
     background: Rectangle {
         radius: 10
-        color: "white"
+        color: Theme.popupBackground
 
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
-            shadowColor: "#33000000"
+            shadowColor: Theme.shadowPopup
             shadowBlur: 0.6
             shadowVerticalOffset: 4
         }
@@ -45,10 +45,12 @@ Popup {
             text: qsTr("New Playlist")
             font.pixelSize: 16
             font.weight: Typography.emphasisWeight
-            color: "#212121"
+            color: Theme.textPrimary
         }
 
         TextField {
+            color: Theme.textPrimary
+            placeholderTextColor: Theme.textTertiary
             id: playlistNameField
             Layout.fillWidth: true
             placeholderText: qsTr("Playlist name")
@@ -75,8 +77,8 @@ Popup {
                 Rectangle {
                     anchors.fill: parent
                     radius: height / 2
-                    color: cancelMouseArea.pressed ? "#D0D0D0"
-                                                   : (cancelMouseArea.containsMouse ? "#E8E8E8" : "#F0F0F0")
+                    color: cancelMouseArea.pressed ? Theme.buttonPressed
+                                                   : (cancelMouseArea.containsMouse ? Theme.buttonHover : Theme.buttonBackground)
                 }
 
                 Text {
@@ -85,7 +87,7 @@ Popup {
                     text: qsTr("Cancel")
                     font.pixelSize: 14
                     font.weight: Font.DemiBold
-                    color: "#212121"
+                    color: Theme.textPrimary
                 }
 
                 MouseArea {
@@ -107,8 +109,8 @@ Popup {
                 Rectangle {
                     anchors.fill: parent
                     radius: height / 2
-                    color: saveMouseArea.pressed ? "#D0D0D0"
-                                                 : (saveMouseArea.containsMouse ? "#E8E8E8" : "#F0F0F0")
+                    color: saveMouseArea.pressed ? Theme.buttonPressed
+                                                 : (saveMouseArea.containsMouse ? Theme.buttonHover : Theme.buttonBackground)
                 }
 
                 Text {
@@ -117,7 +119,7 @@ Popup {
                     text: qsTr("Save")
                     font.pixelSize: 14
                     font.weight: Font.DemiBold
-                    color: "#212121"
+                    color: Theme.textPrimary
                 }
 
                 MouseArea {

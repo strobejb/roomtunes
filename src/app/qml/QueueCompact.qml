@@ -31,15 +31,15 @@ Item {
             text: qsTr("Queue")
             font.pixelSize: Math.round(18 * UiScale.factor)
             font.weight: Typography.emphasisWeight
-            color: "#212121"
+            color: Theme.textPrimary
         }
 
         IconButton {
-            iconSource: "../resources/icons/triangle_up.svg"
+            iconSource: Theme.icon("triangle_up")
             iconSize: 10
             idleColor: "transparent"
-            hoverColor: "#E8E8E8"
-            pressedColor: "#D0D0D0"
+            hoverColor: Theme.buttonHover
+            pressedColor: Theme.buttonPressed
             onClicked: root.expandRequested()
         }
     }

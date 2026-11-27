@@ -100,25 +100,25 @@ Item {
                 text: qsTr("Queue")
                 font.pixelSize: Math.round(18 * UiScale.factor)
                 font.weight: Typography.emphasisWeight
-                color: "#212121"
+                color: Theme.textPrimary
             }
 
             PillIconButton {
-                iconSource: "../resources/icons/queue_play.svg"
+                iconSource: Theme.icon("queue_play")
                 label: root.editMode ? qsTr("Done") : qsTr("Edit")
-                idleColor: "#E8E8E8"
-                hoverColor: "#D0D0D0"
-                pressedColor: "#B8B8B8"
+                idleColor: Theme.buttonEmphasis
+                hoverColor: Theme.buttonEmphasisHover
+                pressedColor: Theme.buttonEmphasisPressed
                 onClicked: root.editMode = !root.editMode
             }
 
             IconButton {
                 id: queueMenuButton
-                iconSource: "../resources/icons/three_dots.svg"
+                iconSource: Theme.icon("three_dots")
                 iconSize: 16
-                idleColor: "#E8E8E8"
-                hoverColor: "#D0D0D0"
-                pressedColor: "#B8B8B8"
+                idleColor: Theme.buttonEmphasis
+                hoverColor: Theme.buttonEmphasisHover
+                pressedColor: Theme.buttonEmphasisPressed
                 onPressed: queueMenu.open()
             }
         }
@@ -246,10 +246,10 @@ Item {
                     radius: 10
                     antialiasing: true
                     color: rowItem.rowPressActive
-                           ? "#E8E8E8"
+                           ? Theme.rowPressed
                            : (rowItem.rowHoverActive
-                              ? "#F5F5F5"
-                              : (rowItem.isCurrentQueueTrack && !rowMenuButton.hovered ? "#E0E0E0" : "transparent"))
+                              ? Theme.rowHover
+                              : (rowItem.isCurrentQueueTrack && !rowMenuButton.hovered ? Theme.rowCurrent : "transparent"))
                 }
 
                 // Already-queued track -- Seek(TRACK_NR) + Play, no
@@ -292,13 +292,13 @@ Item {
                             radius: 14
                             antialiasing: true
                             color: dragHandleMouseArea.pressed
-                                   ? "#D0D0D0"
-                                   : (dragHandleMouseArea.containsMouse ? "#E8E8E8" : "transparent")
+                                   ? Theme.pressed
+                                   : (dragHandleMouseArea.containsMouse ? Theme.buttonHover : "transparent")
                         }
 
                         Image {
                             anchors.centerIn: parent
-                            source: "../resources/icons/drag_handle.svg"
+                            source: Theme.icon("drag_handle")
                             sourceSize.width: 16
                             sourceSize.height: 16
                             smooth: true
@@ -342,7 +342,7 @@ Item {
                             antialiasing: true
                             layer.enabled: true
                             layer.samples: 4
-                            color: "#BDBDBD"
+                            color: Theme.placeholderBackground
                             visible: artImage.status !== RoundedImage.Ready
                         }
 
@@ -364,7 +364,7 @@ Item {
                             visible: artImage.status !== RoundedImage.Ready
                             text: "♪"
                             font.pixelSize: 16
-                            color: "#7A7A7A"
+                            color: Theme.placeholderForeground
                         }
 
                         // Hover-to-play cue -- same darkening-rect-plus-
@@ -373,7 +373,7 @@ Item {
                         // playable track, so it's unconditional here).
                         Rectangle {
                             anchors.fill: parent
-                            color: "#000000"
+                            color: Theme.artworkScrim
                             opacity: rowItem.rowHoverActive ? 0.45 : 0
                             visible: opacity > 0
                             Behavior on opacity { NumberAnimation { duration: 120 } }
@@ -398,7 +398,7 @@ Item {
                             text: model.title
                             font.pixelSize: Math.round(15 * UiScale.factor)
                             font.weight: Typography.emphasisWeight
-                            color: "#212121"
+                            color: Theme.textPrimary
                             elide: Text.ElideRight
                         }
 
@@ -406,7 +406,7 @@ Item {
                             Layout.fillWidth: true
                             text: model.artist
                             font.pixelSize: 12
-                            color: "#757575"
+                            color: Theme.textSecondary
                             elide: Text.ElideRight
                         }
                     }
@@ -414,7 +414,7 @@ Item {
                     IconButton {
                         id: rowMenuButton
                         visible: !root.editMode
-                        iconSource: "../resources/icons/three_dots_vertical.svg"
+                        iconSource: Theme.icon("three_dots_vertical")
                         iconSize: 16
                         onClicked: {
                             rowMenu.trackIndex = index
@@ -433,7 +433,7 @@ Item {
                 anchors.centerIn: parent
                 visible: listView.count === 0
                 text: qsTr("Queue is empty")
-                color: "#9E9E9E"
+                color: Theme.textTertiary
                 font.pixelSize: 13
             }
         }

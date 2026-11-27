@@ -39,7 +39,7 @@ Item {
     property var targetCoordinator: null
     readonly property bool solid: targetCoordinator !== null
 
-    readonly property color strokeColor: "#424242"
+    readonly property color strokeColor: Theme.strokeStrong
     readonly property int strokeWidth: 2
     // Matches ZoneGroupCard.qml's own radius: 12 -- can't reference
     // card.radius directly since this item isn't inside any particular

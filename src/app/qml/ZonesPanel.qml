@@ -34,12 +34,12 @@ Item {
                 text: qsTr("Zones")
                 font.pixelSize: Math.round(18 * UiScale.factor)
                 font.weight: Typography.emphasisWeight
-                color: "#212121"
+                color: Theme.textPrimary
             }
 
             IconButton {
                 id: zonesSettingsButton
-                iconSource: "../resources/icons/settings.svg"
+                iconSource: Theme.icon("settings")
                 onPressed: zonesSettingsMenu.open()
             }
 

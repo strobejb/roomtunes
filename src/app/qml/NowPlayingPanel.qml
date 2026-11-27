@@ -26,23 +26,23 @@ Item {
     readonly property var track: zone ? zone.currentTrack : null
     readonly property bool isPlaying: zone ? zone.playStateText === "Playing" : false
 
-    readonly property color minimalBackground: "white"
+    readonly property color minimalBackground: Theme.surface
     readonly property bool hasAccentColor: !!zone && zone.accentColor.a > 0
     readonly property color panelBackgroundColor:
-        (renderMode === "color" && hasAccentColor) ? zone.accentColor : minimalBackground
+        (renderMode === "color" && hasAccentColor) ? Theme.artworkAccent(zone.accentColor) : minimalBackground
 
     readonly property bool backgroundIsLight: luminance(panelBackgroundColor) > 0.55
 
     // Regular text/icons: whichever of black/white reads clearly against
     // the panel background.
-    readonly property color contrastColor: backgroundIsLight ? "#212121" : "white"
+    readonly property color contrastColor: backgroundIsLight ? Theme.inkOnLight : Theme.inkOnDark
     // The central play button is the odd one out: its *fill* matches
     // contrastColor (reading as a deliberate solid accent against the
     // panel, the same relationship the original white-background design
     // had -- white bg, dark text, dark button), while its *icon* is
     // contrastColor's inverse, for legibility against that fill.
     readonly property color buttonFillColor: contrastColor
-    readonly property color buttonIconColor: backgroundIsLight ? "white" : "#212121"
+    readonly property color buttonIconColor: backgroundIsLight ? Theme.inkOnDark : Theme.inkOnLight
 
     function luminance(c) {
         return 0.299 * c.r + 0.587 * c.g + 0.114 * c.b

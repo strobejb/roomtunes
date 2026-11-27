@@ -40,7 +40,7 @@ Item {
                          + Math.ceil(titleLabel.font.pixelSize * 1.25) * 2 + 16)
         radius: 12
         antialiasing: true
-        color: mouseArea.pressed ? "#DCDCDC" : "#E8E8E8"
+        color: mouseArea.pressed ? Theme.tilePressed : Theme.tileBackground
         visible: mouseArea.containsMouse || mouseArea.pressed
     }
 
@@ -57,7 +57,7 @@ Item {
             antialiasing: true
             layer.enabled: true
             layer.samples: 4
-            color: "#BDBDBD"
+            color: Theme.placeholderBackground
             visible: iconImage.status !== RoundedImage.Ready
         }
 
@@ -74,7 +74,7 @@ Item {
             visible: iconImage.status !== RoundedImage.Ready
             text: "♪"
             font.pixelSize: 18
-            color: "#7A7A7A"
+            color: Theme.placeholderForeground
         }
     }
 
@@ -86,7 +86,7 @@ Item {
         anchors.right: parent.right
         text: root.title
         font.pixelSize: 12
-        color: "#212121"
+        color: Theme.textPrimary
         horizontalAlignment: Text.AlignHCenter
         elide: Text.ElideRight
         maximumLineCount: 2

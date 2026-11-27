@@ -5,7 +5,7 @@ Item {
     id: root
 
     property string text: ""
-    property color color: "#212121"
+    property color color: Theme.textPrimary
     property real textOpacity: 1.0
     property int pixelSize: 14
     property int weight: Font.Normal

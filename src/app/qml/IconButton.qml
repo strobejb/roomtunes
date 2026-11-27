@@ -15,8 +15,8 @@ Item {
     // persistently-visible background (e.g. the Queue panel's toolbar,
     // which wants contrast against the panel even at rest) override both.
     property color idleColor: "transparent"
-    property color hoverColor: "#F0F0F0"
-    property color pressedColor: "#D0D0D0"
+    property color hoverColor: Theme.hover
+    property color pressedColor: Theme.pressed
     readonly property bool hovered: mouseArea.containsMouse
 
     signal clicked()

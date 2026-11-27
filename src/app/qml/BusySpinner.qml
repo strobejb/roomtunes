@@ -19,12 +19,12 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: width / 2
-        color: "white"
+        color: Theme.popupBackground
 
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
-            shadowColor: "#40000000"
+            shadowColor: Theme.shadowWindow
             shadowBlur: 0.6
         }
     }
@@ -47,7 +47,7 @@ Item {
             antialiasing: true
 
             ShapePath {
-                strokeColor: "#424242"
+                strokeColor: Theme.strokeStrong
                 strokeWidth: 4
                 fillColor: "transparent"
                 capStyle: ShapePath.RoundCap

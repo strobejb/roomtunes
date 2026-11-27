@@ -63,14 +63,22 @@ Item {
         anchors.fill: parent
         spacing: 0
 
-        // App menu button -- purely for visual balance against the window
-        // controls on the right for now; not wired to a menu yet.
+        // App menu button -- opens the app menu (currently just the
+        // GNOME-style light/dark/system style switcher).
         WindowButton {
             id: menuButton
             Layout.leftMargin: titleBar.buttonEdgePadding
             glyph: "☰"
             glyphPixelSize: titleBar.linuxHeaderBar ? 20 : 11
             linuxHeaderBar: titleBar.linuxHeaderBar
+            onClicked: appMenu.open()
+
+            ActionMenu {
+                id: appMenu
+                x: 0
+                y: menuButton.height + 6
+                headerComponent: ThemeSwitcher {}
+            }
         }
 
         // Repeater delegates directly as RowLayout children (not wrapped in
@@ -131,7 +139,7 @@ Item {
         text: titleBar.titleText
         font.pixelSize: 13
         font.weight: Typography.emphasisWeight
-        color: "#3A3A3A"
+        color: Theme.textChrome
         elide: Text.ElideRight
     }
 }

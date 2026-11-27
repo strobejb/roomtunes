@@ -17,6 +17,9 @@ Popup {
     id: menu
 
     property var items: []
+    // Optional custom content shown above the item rows (e.g. the app
+    // menu's ThemeSwitcher); separated from the rows by a divider.
+    property Component headerComponent: null
     property bool countedOpen: false
 
     signal itemClicked(string text)
@@ -59,12 +62,12 @@ Popup {
 
     background: Rectangle {
         radius: 10
-        color: "white"
+        color: Theme.popupBackground
 
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
-            shadowColor: "#33000000"
+            shadowColor: Theme.shadowPopup
             shadowBlur: 0.6
             shadowVerticalOffset: 4
         }
@@ -72,6 +75,22 @@ Popup {
 
     contentItem: ColumnLayout {
         spacing: 2
+
+        Loader {
+            Layout.fillWidth: true
+            active: menu.headerComponent !== null
+            visible: active
+            sourceComponent: menu.headerComponent
+        }
+
+        Rectangle {
+            visible: menu.headerComponent !== null && menu.items.length > 0
+            Layout.fillWidth: true
+            Layout.preferredHeight: 1
+            Layout.topMargin: 4
+            Layout.bottomMargin: 4
+            color: Theme.divider
+        }
 
         Repeater {
             model: menu.items
@@ -88,7 +107,7 @@ Popup {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     height: 1
-                    color: "#E0E0E0"
+                    color: Theme.divider
                 }
 
                 Rectangle {
@@ -96,8 +115,8 @@ Popup {
                     anchors.fill: parent
                     radius: 6
                     color: rowMouseArea.pressed
-                        ? "#D0D0D0"
-                        : (rowMouseArea.containsMouse ? "#F0F0F0" : "transparent")
+                        ? Theme.pressed
+                        : (rowMouseArea.containsMouse ? Theme.hover : "transparent")
                 }
 
                 Text {
@@ -108,7 +127,7 @@ Popup {
                     anchors.verticalCenter: parent.verticalCenter
                     text: modelData
                     font.pixelSize: 13
-                    color: "#212121"
+                    color: Theme.textPrimary
                 }
 
                 MouseArea {

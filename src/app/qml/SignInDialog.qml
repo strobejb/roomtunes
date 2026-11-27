@@ -71,12 +71,12 @@ Popup {
 
     background: Rectangle {
         radius: 10
-        color: "white"
+        color: Theme.popupBackground
 
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
-            shadowColor: "#33000000"
+            shadowColor: Theme.shadowPopup
             shadowBlur: 0.6
             shadowVerticalOffset: 4
         }
@@ -90,7 +90,7 @@ Popup {
             text: qsTr("Sign in to %1").arg(dialog.service ? dialog.service.title : "")
             font.pixelSize: 15
             font.weight: Typography.emphasisWeight
-            color: "#212121"
+            color: Theme.textPrimary
             wrapMode: Text.WordWrap
         }
 
@@ -98,7 +98,7 @@ Popup {
             Layout.fillWidth: true
             visible: dialog.waiting && !dialog.errorMessage
             text: qsTr("Please wait…")
-            color: "#9E9E9E"
+            color: Theme.textTertiary
             font.pixelSize: 13
         }
 
@@ -118,7 +118,7 @@ Popup {
                         : qsTr("Open the browser to finish sign-in."))
                 wrapMode: Text.WordWrap
                 font.pixelSize: 13
-                color: "#212121"
+                color: Theme.textPrimary
             }
 
             Label {
@@ -127,7 +127,7 @@ Popup {
                 text: dialog.linkCode
                 font.pixelSize: 22
                 font.weight: Typography.emphasisWeight
-                color: "#212121"
+                color: Theme.textPrimary
             }
 
             RowLayout {
@@ -142,8 +142,8 @@ Popup {
                     Rectangle {
                         anchors.fill: parent
                         radius: height / 2
-                        color: signedInMouseArea.pressed ? "#D0D0D0"
-                                                         : (signedInMouseArea.containsMouse ? "#E8E8E8" : "#F0F0F0")
+                        color: signedInMouseArea.pressed ? Theme.buttonPressed
+                                                         : (signedInMouseArea.containsMouse ? Theme.buttonHover : Theme.buttonBackground)
                     }
 
                     Text {
@@ -152,7 +152,7 @@ Popup {
                         text: qsTr("I've signed in")
                         font.pixelSize: 14
                         font.weight: Font.DemiBold
-                        color: "#212121"
+                        color: Theme.textPrimary
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                     }
@@ -177,8 +177,8 @@ Popup {
                     Rectangle {
                         anchors.fill: parent
                         radius: height / 2
-                        color: cancelMouseArea.pressed ? "#D0D0D0"
-                                                       : (cancelMouseArea.containsMouse ? "#E8E8E8" : "#F0F0F0")
+                        color: cancelMouseArea.pressed ? Theme.buttonPressed
+                                                       : (cancelMouseArea.containsMouse ? Theme.buttonHover : Theme.buttonBackground)
                     }
 
                     Text {
@@ -187,7 +187,7 @@ Popup {
                         text: qsTr("Cancel")
                         font.pixelSize: 14
                         font.weight: Font.DemiBold
-                        color: "#212121"
+                        color: Theme.textPrimary
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                     }
@@ -211,7 +211,7 @@ Popup {
             Layout.fillWidth: true
             visible: !!dialog.errorMessage
             text: dialog.errorMessage
-            color: "#D32F2F"
+            color: Theme.error
             font.pixelSize: 13
             wrapMode: Text.WordWrap
         }
@@ -226,8 +226,8 @@ Popup {
             Rectangle {
                 anchors.fill: parent
                 radius: height / 2
-                color: retryMouseArea.pressed ? "#D0D0D0"
-                                              : (retryMouseArea.containsMouse ? "#E8E8E8" : "#F0F0F0")
+                color: retryMouseArea.pressed ? Theme.buttonPressed
+                                              : (retryMouseArea.containsMouse ? Theme.buttonHover : Theme.buttonBackground)
             }
 
             Text {
@@ -236,7 +236,7 @@ Popup {
                 text: qsTr("Retry")
                 font.pixelSize: 14
                 font.weight: Font.DemiBold
-                color: "#212121"
+                color: Theme.textPrimary
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
             }

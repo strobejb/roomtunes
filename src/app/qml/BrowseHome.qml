@@ -261,7 +261,7 @@ Item {
                 text: qsTr("Browse")
                 font.pixelSize: Math.round(18 * UiScale.factor)
                 font.weight: Typography.emphasisWeight
-                color: "#212121"
+                color: Theme.textPrimary
                 elide: Text.ElideRight
             }
 
@@ -285,11 +285,13 @@ Item {
                     anchors.fill: parent
                     radius: height / 2
                     antialiasing: true
-                    color: homeSearchControl.expanded ? "#F0F0F0"
-                                                       : (homeSearchMouseArea.containsMouse ? "#F0F0F0" : "transparent")
+                    color: homeSearchControl.expanded ? Theme.fieldBackground
+                                                       : (homeSearchMouseArea.containsMouse ? Theme.hover : "transparent")
                 }
 
                 TextField {
+                    color: Theme.textPrimary
+                    placeholderTextColor: Theme.textTertiary
                     id: homeSearchInput
                     anchors.left: parent.left
                     anchors.leftMargin: 14
@@ -323,7 +325,7 @@ Item {
 
                     Image {
                         anchors.centerIn: parent
-                        source: "../resources/icons/search.svg"
+                        source: Theme.icon("search")
                         sourceSize.width: 18
                         sourceSize.height: 18
                         smooth: true
@@ -376,11 +378,11 @@ Item {
                             text: qsTr("Recently Played")
                             font.pixelSize: 14
                             font.weight: Typography.emphasisWeight
-                            color: "#212121"
+                            color: Theme.textPrimary
                         }
 
                         IconButton {
-                            iconSource: "../resources/icons/chevron_right.svg"
+                            iconSource: Theme.icon("chevron_right")
                             iconSize: 16
                             onClicked: root.browseStack.pushFolder(root.recentlyPlayedComponent, {
                                 stack: root.browseStack
@@ -448,11 +450,11 @@ Item {
                             text: qsTr("Sonos Favourites")
                             font.pixelSize: 14
                             font.weight: Typography.emphasisWeight
-                            color: "#212121"
+                            color: Theme.textPrimary
                         }
 
                         IconButton {
-                            iconSource: "../resources/icons/chevron_right.svg"
+                            iconSource: Theme.icon("chevron_right")
                             iconSize: 16
                             enabled: !!root.libraryService && household.musicServicesReady
                             onClicked: {
@@ -478,14 +480,14 @@ Item {
                         Layout.alignment: Qt.AlignHCenter
                         visible: root.favouritesLoading
                         text: household.musicServicesReady ? qsTr("Loading...") : qsTr("Waiting for services...")
-                        color: "#9E9E9E"
+                        color: Theme.textTertiary
                         font.pixelSize: 12
                     }
 
                     Label {
                         visible: !root.favouritesLoading && root.favouritesError.length > 0
                         text: root.favouritesError
-                        color: "#D32F2F"
+                        color: Theme.error
                         font.pixelSize: 12
                     }
 
@@ -530,11 +532,11 @@ Item {
                             text: qsTr("Your Services")
                             font.pixelSize: 14
                             font.weight: Typography.emphasisWeight
-                            color: "#212121"
+                            color: Theme.textPrimary
                         }
 
                         IconButton {
-                            iconSource: "../resources/icons/chevron_right.svg"
+                            iconSource: Theme.icon("chevron_right")
                             iconSize: 16
                             onClicked: root.browseStack.pushFolder(root.allServicesComponent, {
                                 stack: root.browseStack,
@@ -554,7 +556,7 @@ Item {
                         // updates as its model does.
                         visible: household.musicServicesReady && servicesRepeater.count === 0
                         text: qsTr("No music services found")
-                        color: "#9E9E9E"
+                        color: Theme.textTertiary
                         font.pixelSize: 13
                     }
 
@@ -609,7 +611,7 @@ Item {
                             text: qsTr("Sonos Sources")
                             font.pixelSize: 14
                             font.weight: Typography.emphasisWeight
-                            color: "#212121"
+                            color: Theme.textPrimary
                         }
 
                         Item {

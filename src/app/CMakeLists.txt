@@ -29,7 +29,7 @@ target_include_directories(RoomTunes PRIVATE
 # type, so a bare "UiScale.factor" reference silently resolves to
 # undefined instead of the shared instance.
 set_source_files_properties(qml/UiScale.qml qml/BrowseGrid.qml qml/Typography.qml qml/VolumeIcon.qml
-    qml/ActionMenuState.qml PROPERTIES
+    qml/ActionMenuState.qml qml/Theme.qml PROPERTIES
     QT_QML_SINGLETON_TYPE TRUE
 )
 
@@ -41,6 +41,7 @@ qt_add_qml_module(RoomTunes
         qml/UiScale.qml
         qml/BrowseGrid.qml
         qml/Typography.qml
+        qml/Theme.qml
         qml/VolumeIcon.qml
         qml/ActionMenuState.qml
         qml/Panel.qml
@@ -78,6 +79,7 @@ qt_add_qml_module(RoomTunes
         qml/IconButton.qml
         qml/PillIconButton.qml
         qml/ActionMenu.qml
+        qml/ThemeSwitcher.qml
         qml/TransportIconButton.qml
         qml/TitleBar.qml
         qml/WindowButton.qml
@@ -92,8 +94,11 @@ qt_add_qml_module(RoomTunes
         resources/icons/skip_previous_light.svg
         resources/icons/skip_next_light.svg
         resources/icons/search.svg
+        resources/icons/search_light.svg
         resources/icons/chevron_left.svg
+        resources/icons/chevron_left_light.svg
         resources/icons/chevron_right.svg
+        resources/icons/chevron_right_light.svg
         resources/icons/repeat.svg
         resources/icons/repeat_light.svg
         resources/icons/heart.svg
@@ -107,6 +112,7 @@ qt_add_qml_module(RoomTunes
         resources/icons/volume_1.svg
         resources/icons/volume_1_light.svg
         resources/icons/volume_2.svg
+        resources/icons/volume_2_light.svg
         resources/icons/volume_x.svg
         resources/icons/volume_x_light.svg
         resources/icons/play.svg
@@ -118,10 +124,13 @@ qt_add_qml_module(RoomTunes
         resources/icons/settings.svg
         resources/icons/settings_light.svg
         resources/icons/queue_play.svg
+        resources/icons/queue_play_light.svg
         resources/icons/drag_handle.svg
+        resources/icons/drag_handle_light.svg
         resources/icons/three_dots.svg
         resources/icons/three_dots_light.svg
         resources/icons/three_dots_vertical.svg
+        resources/icons/three_dots_vertical_light.svg
         resources/icons/library.svg
         resources/icons/line_in.svg
         resources/icons/tv.svg
@@ -132,9 +141,13 @@ qt_add_qml_module(RoomTunes
         resources/icons/triangle_up.svg
         resources/icons/triangle_up_light.svg
         resources/icons/window_close_symbolic.svg
+        resources/icons/window_close_symbolic_light.svg
         resources/icons/window_maximize_symbolic.svg
+        resources/icons/window_maximize_symbolic_light.svg
         resources/icons/window_minimize_symbolic.svg
+        resources/icons/window_minimize_symbolic_light.svg
         resources/icons/window_restore_symbolic.svg
+        resources/icons/window_restore_symbolic_light.svg
 )
 
 target_link_libraries(RoomTunes PRIVATE Qt6::Quick Qt6::QuickControls2 Qt6::Svg roomtunes_core)

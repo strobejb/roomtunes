@@ -112,12 +112,12 @@ Item {
                     anchors.fill: parent
                     radius: width / 2
                     antialiasing: true
-                    color: backMouseArea.containsMouse ? "#F0F0F0" : "transparent"
+                    color: backMouseArea.containsMouse ? Theme.hover : "transparent"
                 }
 
                 Image {
                     anchors.centerIn: parent
-                    source: "../resources/icons/chevron_left.svg"
+                    source: Theme.icon("chevron_left")
                     sourceSize.width: 26
                     sourceSize.height: 26
                 }
@@ -139,7 +139,7 @@ Item {
                 text: root.term
                 font.pixelSize: Math.round(16 * UiScale.factor)
                 font.weight: Typography.emphasisWeight
-                color: "#212121"
+                color: Theme.textPrimary
                 elide: Text.ElideRight
             }
         }
@@ -226,7 +226,7 @@ Item {
                                         anchors.fill: parent
                                         radius: width / 2
                                         antialiasing: true
-                                        color: "#BDBDBD"
+                                        color: Theme.placeholderBackground
                                         visible: serviceIcon.status !== RoundedImage.Ready
                                     }
 
@@ -243,7 +243,7 @@ Item {
                                         visible: serviceIcon.status !== RoundedImage.Ready
                                         text: "♪"
                                         font.pixelSize: 14
-                                        color: "#7A7A7A"
+                                        color: Theme.placeholderForeground
                                     }
                                 }
 
@@ -252,7 +252,7 @@ Item {
                                     text: section.modelData.title
                                     font.pixelSize: 14
                                     font.weight: Typography.emphasisWeight
-                                    color: "#212121"
+                                    color: Theme.textPrimary
                                     elide: Text.ElideRight
                                 }
 
@@ -265,7 +265,7 @@ Item {
 
                                 IconButton {
                                     visible: !section.loading && section.results.length > 0
-                                    iconSource: "../resources/icons/chevron_right.svg"
+                                    iconSource: Theme.icon("chevron_right")
                                     iconSize: 16
                                     onClicked: root.openServiceSearch(section.modelData)
                                 }
@@ -277,7 +277,7 @@ Item {
                                 Layout.rightMargin: 12
                                 visible: section.errorMessage.length > 0
                                 text: section.errorMessage
-                                color: "#D32F2F"
+                                color: Theme.error
                                 font.pixelSize: 12
                                 wrapMode: Text.WordWrap
                             }
@@ -327,7 +327,7 @@ Item {
                 Label {
                     Layout.alignment: Qt.AlignHCenter
                     text: qsTr("Searching...")
-                    color: "#9E9E9E"
+                    color: Theme.textTertiary
                     font.pixelSize: 13
                 }
             }
@@ -338,7 +338,7 @@ Item {
                          && root.finishedCount >= root.searchServices.length
                          && resultsColumn.visibleChildren.length === 0
                 text: qsTr("No results")
-                color: "#9E9E9E"
+                color: Theme.textTertiary
                 font.pixelSize: 13
             }
         }

@@ -33,12 +33,12 @@ Item {
                     anchors.fill: parent
                     radius: width / 2
                     antialiasing: true
-                    color: backMouseArea.containsMouse ? "#F0F0F0" : "transparent"
+                    color: backMouseArea.containsMouse ? Theme.hover : "transparent"
                 }
 
                 Image {
                     anchors.centerIn: parent
-                    source: "../resources/icons/chevron_left.svg"
+                    source: Theme.icon("chevron_left")
                     sourceSize.width: 26
                     sourceSize.height: 26
                     smooth: true
@@ -61,7 +61,7 @@ Item {
                 text: qsTr("Your Services")
                 font.pixelSize: Math.round(16 * UiScale.factor)
                 font.weight: Typography.emphasisWeight
-                color: "#212121"
+                color: Theme.textPrimary
                 elide: Text.ElideRight
             }
         }
@@ -97,7 +97,7 @@ Item {
                 anchors.centerIn: parent
                 visible: listView.count === 0
                 text: qsTr("No music services found")
-                color: "#9E9E9E"
+                color: Theme.textTertiary
                 font.pixelSize: 13
             }
         }

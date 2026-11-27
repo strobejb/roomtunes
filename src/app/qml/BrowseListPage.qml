@@ -246,12 +246,12 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     radius: width / 2
-                    color: backMouseArea.containsMouse ? "#F0F0F0" : "transparent"
+                    color: backMouseArea.containsMouse ? Theme.hover : "transparent"
                 }
 
                 Image {
                     anchors.centerIn: parent
-                    source: "../resources/icons/chevron_left.svg"
+                    source: Theme.icon("chevron_left")
                     sourceSize.width: 26
                     sourceSize.height: 26
                 }
@@ -280,7 +280,7 @@ Item {
                 text: root.title
                 font.pixelSize: Math.round(16 * UiScale.factor)
                 font.weight: Typography.emphasisWeight
-                color: "#212121"
+                color: Theme.textPrimary
                 elide: Text.ElideRight
             }
 
@@ -323,7 +323,7 @@ Item {
                     anchors.fill: parent
                     radius: height / 2
                     antialiasing: true
-                    color: searchControl.expanded ? "#F0F0F0" : (iconMouseArea.containsMouse ? "#F0F0F0" : "transparent")
+                    color: searchControl.expanded ? Theme.fieldBackground : (iconMouseArea.containsMouse ? Theme.hover : "transparent")
                 }
 
                 // Small static icon of the service being searched, sitting
@@ -347,6 +347,8 @@ Item {
                 }
 
                 TextField {
+                    color: Theme.textPrimary
+                    placeholderTextColor: Theme.textTertiary
                     id: searchInput
                     anchors.left: serviceIcon.right
                     anchors.leftMargin: 8
@@ -408,7 +410,7 @@ Item {
 
                     Image {
                         anchors.centerIn: parent
-                        source: "../resources/icons/search.svg"
+                        source: Theme.icon("search")
                         sourceSize.width: 18
                         sourceSize.height: 18
                     }
@@ -456,7 +458,7 @@ Item {
                     radius: height / 2
                     implicitHeight: 28
                     implicitWidth: pillLabel.implicitWidth + 20
-                    color: active ? "#D0D0D0" : (pillMouseArea.containsMouse ? "#E8E8E8" : "#F0F0F0")
+                    color: active ? Theme.chipSelected : (pillMouseArea.containsMouse ? Theme.buttonHover : Theme.buttonBackground)
 
                     Label {
                         id: pillLabel
@@ -464,7 +466,7 @@ Item {
                         text: pill.modelData.title
                         font.pixelSize: 12
                         font.weight: pill.active ? Typography.emphasisWeight : Font.Normal
-                        color: "#212121"
+                        color: Theme.textPrimary
                     }
 
                     MouseArea {
@@ -507,7 +509,7 @@ Item {
                 Label {
                     Layout.alignment: Qt.AlignHCenter
                     text: root.isSearchResults ? qsTr("Searching…") : qsTr("Loading…")
-                    color: "#9E9E9E"
+                    color: Theme.textTertiary
                     font.pixelSize: 13
                 }
             }
@@ -521,7 +523,7 @@ Item {
                     Layout.fillWidth: true
                     width: parent.width - 32
                     text: root.errorMessage
-                    color: "#D32F2F"
+                    color: Theme.error
                     font.pixelSize: 13
                     wrapMode: Text.WordWrap
                     horizontalAlignment: Text.AlignHCenter
@@ -537,8 +539,8 @@ Item {
                     Rectangle {
                         anchors.fill: parent
                         radius: height / 2
-                        color: reauthorizeMouseArea.pressed ? "#D0D0D0"
-                                                            : (reauthorizeMouseArea.containsMouse ? "#E8E8E8" : "#F0F0F0")
+                        color: reauthorizeMouseArea.pressed ? Theme.buttonPressed
+                                                            : (reauthorizeMouseArea.containsMouse ? Theme.buttonHover : Theme.buttonBackground)
                     }
 
                     Text {
@@ -547,7 +549,7 @@ Item {
                         text: qsTr("Reauthorize")
                         font.pixelSize: 14
                         font.weight: Font.DemiBold
-                        color: "#212121"
+                        color: Theme.textPrimary
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                     }
@@ -570,7 +572,7 @@ Item {
                 Label {
                     Layout.alignment: Qt.AlignHCenter
                     text: qsTr("Sign in required")
-                    color: "#9E9E9E"
+                    color: Theme.textTertiary
                     font.pixelSize: 13
                 }
 
@@ -643,7 +645,7 @@ Item {
                                     antialiasing: true
                                     layer.enabled: true
                                     layer.samples: 4
-                                    color: "#BDBDBD"
+                                    color: Theme.placeholderBackground
                                     visible: serviceRootIconImage.status !== RoundedImage.Ready
                                 }
 
@@ -660,7 +662,7 @@ Item {
                                     visible: serviceRootIconImage.status !== RoundedImage.Ready
                                     text: "♪"
                                     font.pixelSize: 28
-                                    color: "#7A7A7A"
+                                    color: Theme.placeholderForeground
                                 }
                             }
 
@@ -670,7 +672,7 @@ Item {
                                 text: root.service ? root.service.title : root.title
                                 font.pixelSize: Math.round(23 * UiScale.factor)
                                 font.weight: Typography.emphasisWeight
-                                color: "#212121"
+                                color: Theme.textPrimary
                                 elide: Text.ElideRight
                             }
                         }
@@ -696,7 +698,7 @@ Item {
                                     antialiasing: true
                                     layer.enabled: true
                                     layer.samples: 4
-                                    color: "#BDBDBD"
+                                    color: Theme.placeholderBackground
                                     visible: folderArtImage.status !== RoundedImage.Ready
                                 }
 
@@ -714,7 +716,7 @@ Item {
                                 text: root.title
                                 font.pixelSize: Math.round(20 * UiScale.factor)
                                 font.weight: Typography.emphasisWeight
-                                color: "#212121"
+                                color: Theme.textPrimary
                                 elide: Text.ElideRight
                                 horizontalAlignment: Text.AlignHCenter
                             }
@@ -724,7 +726,7 @@ Item {
                                 visible: text.length > 0
                                 text: root.folderItem.artist ? root.folderItem.artist : ""
                                 font.pixelSize: 14
-                                color: "#212121"
+                                color: Theme.textPrimary
                                 opacity: 0.65
                                 elide: Text.ElideRight
                                 horizontalAlignment: Text.AlignHCenter
@@ -744,8 +746,8 @@ Item {
                                                                     maxWidth)
                                     Layout.preferredHeight: 32
                                     radius: height / 2
-                                    color: playPillMouseArea.pressed ? "#D0D0D0"
-                                                                      : (playPillMouseArea.containsMouse ? "#E8E8E8" : "#F0F0F0")
+                                    color: playPillMouseArea.pressed ? Theme.buttonPressed
+                                                                      : (playPillMouseArea.containsMouse ? Theme.buttonHover : Theme.buttonBackground)
 
                                     Label {
                                         id: roomNameMeasure
@@ -766,7 +768,7 @@ Item {
 
                                             Image {
                                                 anchors.centerIn: parent
-                                                source: "../resources/icons/play.svg"
+                                                source: Theme.icon("play")
                                                 sourceSize.width: 16
                                                 sourceSize.height: 16
                                             }
@@ -778,7 +780,7 @@ Item {
                                             text: root.zone ? root.zone.roomName : qsTr("No zone selected")
                                             font.pixelSize: 14
                                             font.weight: Typography.emphasisWeight
-                                            color: "#212121"
+                                            color: Theme.textPrimary
                                             elide: Text.ElideRight
                                         }
                                     }
@@ -799,21 +801,21 @@ Item {
 
                                 IconButton {
                                     id: shuffleButton
-                                    iconSource: "../resources/icons/shuffle.svg"
+                                    iconSource: Theme.icon("shuffle")
                                     iconSize: 18
-                                    idleColor: "#F0F0F0"
-                                    hoverColor: "#E4E4E4"
-                                    pressedColor: "#D0D0D0"
+                                    idleColor: Theme.buttonBackground
+                                    hoverColor: Theme.buttonHover
+                                    pressedColor: Theme.buttonPressed
                                 }
 
                                 IconButton {
                                     id: folderMenuButton
                                     visible: !!root.folderItem.uri
-                                    iconSource: "../resources/icons/three_dots_vertical.svg"
+                                    iconSource: Theme.icon("three_dots_vertical")
                                     iconSize: 16
-                                    idleColor: "#F0F0F0"
-                                    hoverColor: "#E4E4E4"
-                                    pressedColor: "#D0D0D0"
+                                    idleColor: Theme.buttonBackground
+                                    hoverColor: Theme.buttonHover
+                                    pressedColor: Theme.buttonPressed
                                     onClicked: {
                                         rowMenu.currentItem = root.folderItem
                                         rowMenu.parent = folderMenuButton
@@ -882,7 +884,7 @@ Item {
                     anchors.centerIn: parent
                     visible: listView.count === 0
                     text: qsTr("Empty")
-                    color: "#9E9E9E"
+                    color: Theme.textTertiary
                     font.pixelSize: 13
                 }
             }

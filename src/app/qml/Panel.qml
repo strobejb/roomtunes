@@ -6,7 +6,7 @@ import QtQuick.Effects
 Rectangle {
     id: panel
 
-    color: "white"
+    color: Theme.surface
     radius: 16
 
     // Harmless for panels whose color never changes; lets the Now Playing
@@ -19,7 +19,7 @@ Rectangle {
     layer.enabled: true
     layer.effect: MultiEffect {
         shadowEnabled: true
-        shadowColor: "#22000000"
+        shadowColor: Theme.shadowPanel
         shadowBlur: 0.5
         shadowVerticalOffset: 2
     }

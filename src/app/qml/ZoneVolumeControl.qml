@@ -18,7 +18,7 @@ Item {
 
     property var zone // ZonePlayer* -- null when no coordinator yet
     property bool backgroundIsLight: true
-    property color contrastColor: "#212121"
+    property color contrastColor: Theme.textPrimary
     property bool expandOnHover: true
 
     // Contrast-based, not a fixed black tint -- this sits on cards that
@@ -61,10 +61,10 @@ Item {
     // through the low-alpha hover tint underneath the slider/label,
     // reading as a garbled overlap (e.g. the status row's own "Vol 63"
     // running directly into this control's "63" label).
-    property color pillColor: "white"
+    property color pillColor: Theme.surface
     readonly property color pressedOverlayColor: root.backgroundIsLight
-        ? Qt.rgba(1, 1, 1, 0.22)
-        : Qt.rgba(0, 0, 0, 0.22)
+        ? Theme.veilOnLight
+        : Theme.veilOnDark
 
     Rectangle {
         anchors.fill: parent

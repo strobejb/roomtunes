@@ -15,12 +15,12 @@ Item {
         anchors.fill: parent
         radius: width / 2
         antialiasing: true
-        color: mouseArea.containsMouse ? "#F0F0F0" : "transparent"
+        color: mouseArea.containsMouse ? Theme.hover : "transparent"
     }
 
     Image {
         anchors.centerIn: parent
-        source: "../resources/icons/search.svg"
+        source: Theme.icon("search")
         sourceSize.width: 18
         sourceSize.height: 18
         smooth: true

@@ -20,10 +20,10 @@ Item {
 
     readonly property bool hasAccent: !!root.selectedZone && root.selectedZone.accentColor.a > 0
     readonly property color panelBackground: root.expanded || !hasAccent
-        ? "#F5F5F5"
-        : root.selectedZone.accentColor
+        ? Theme.surfaceAlt
+        : Theme.artworkAccent(root.selectedZone.accentColor)
     readonly property bool backgroundIsLight: luminance(panelBackground) > 0.55
-    readonly property color contrastColor: backgroundIsLight ? "#212121" : "white"
+    readonly property color contrastColor: backgroundIsLight ? Theme.inkOnLight : Theme.inkOnDark
     readonly property alias settingsMenuOpen: zonesSettingsMenu.visible
 
     function luminance(c) {
@@ -59,7 +59,7 @@ Item {
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
-            shadowColor: "#22000000"
+            shadowColor: Theme.shadowPanel
             shadowBlur: 0.5
             shadowVerticalOffset: 2
         }
@@ -94,7 +94,7 @@ Item {
                 radius: 4
                 color: root.hasAccent && !root.expanded
                        ? root.contrastColor
-                       : (root.selectedZone && root.selectedZone.ready ? "#4CAF50" : "#BDBDBD")
+                       : (root.selectedZone && root.selectedZone.ready ? Theme.positive : Theme.statusInactive)
             }
 
             Label {
@@ -122,8 +122,8 @@ Item {
                             ? "../resources/icons/settings.svg"
                             : "../resources/icons/settings_light.svg"
                 idleColor: "transparent"
-                hoverColor: root.backgroundIsLight ? "#E0E0E0" : "#FFFFFF33"
-                pressedColor: root.backgroundIsLight ? "#D0D0D0" : "#FFFFFF55"
+                hoverColor: root.backgroundIsLight ? Theme.onLightHover : Theme.onDarkHover
+                pressedColor: root.backgroundIsLight ? Theme.onLightPressed : Theme.onDarkPressed
                 onPressed: zonesSettingsMenu.open()
             }
         }

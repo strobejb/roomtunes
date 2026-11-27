@@ -88,7 +88,7 @@ Item {
             anchors.centerIn: parent
             visible: zoneListView.count === 0
             text: qsTr("No zones found yet…")
-            color: "#9E9E9E"
+            color: Theme.textTertiary
             font.pixelSize: 13
         }
 

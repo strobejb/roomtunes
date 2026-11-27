@@ -21,13 +21,13 @@ Item {
         if (!useSymbolicIcon)
             return ""
         if (buttonName === "close")
-            return "../resources/icons/window_close_symbolic.svg"
+            return Theme.icon("window_close_symbolic")
         if (buttonName === "minimize")
-            return "../resources/icons/window_minimize_symbolic.svg"
+            return Theme.icon("window_minimize_symbolic")
         if (buttonName === "maximize" && appWindow && appWindow.visibility === Window.Maximized)
-            return "../resources/icons/window_restore_symbolic.svg"
+            return Theme.icon("window_restore_symbolic")
         if (buttonName === "maximize")
-            return "../resources/icons/window_maximize_symbolic.svg"
+            return Theme.icon("window_maximize_symbolic")
         return ""
     }
 
@@ -50,9 +50,9 @@ Item {
             if (!mouseArea.containsMouse)
                 return "transparent"
             if (button.danger)
-                return button.linuxHeaderBar ? (mouseArea.pressed ? "#26000000" : "#14000000")
-                                             : (mouseArea.pressed ? "#C42B1C" : "#E81123")
-            return mouseArea.pressed ? (button.linuxHeaderBar ? "#26000000" : "#D6D6D6") : "#14000000"
+                return button.linuxHeaderBar ? (mouseArea.pressed ? Theme.windowButtonPressed : Theme.windowButtonHover)
+                                             : (mouseArea.pressed ? Theme.closePressed : Theme.closeHover)
+            return mouseArea.pressed ? (button.linuxHeaderBar ? Theme.windowButtonPressed : Theme.windowButtonPressedWin) : Theme.windowButtonHover
         }
     }
 
@@ -70,7 +70,7 @@ Item {
         visible: !button.useSymbolicIcon
         text: button.glyph
         font.pixelSize: button.glyphPixelSize
-        color: button.danger && mouseArea.containsMouse ? "white" : "#3A3A3A"
+        color: button.danger && mouseArea.containsMouse ? Theme.onClose : Theme.textChrome
     }
 
     MouseArea {

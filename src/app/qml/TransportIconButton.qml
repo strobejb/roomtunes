@@ -17,8 +17,8 @@ Item {
     property int iconPixelSize: 20
     property url iconSource: ""
     property int iconSize: 20
-    property color contrastColor: "#424242"
-    property color disabledColor: "#D0D0D0"
+    property color contrastColor: Theme.iconDefault
+    property color disabledColor: Theme.iconDisabled
     // Default is a translucent tint of contrastColor (works anywhere this
     // button sits directly on the panel background); callers whose hover
     // needs to read against a colored background instead -- see

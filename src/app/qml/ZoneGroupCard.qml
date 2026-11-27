@@ -56,9 +56,9 @@ Rectangle {
     // panel (the coordinator's currently-playing track), instead of a
     // plain selection outline -- same computation as NowPlayingPanel.qml.
     readonly property bool hasAccent: selected && !!coordinator && coordinator.accentColor.a > 0
-    readonly property color cardBackground: hasAccent ? coordinator.accentColor : "white"
+    readonly property color cardBackground: hasAccent ? Theme.artworkAccent(coordinator.accentColor) : Theme.surface
     readonly property bool backgroundIsLight: luminance(cardBackground) > 0.55
-    readonly property color contrastColor: backgroundIsLight ? "#212121" : "white"
+    readonly property color contrastColor: backgroundIsLight ? Theme.inkOnLight : Theme.inkOnDark
 
     function luminance(c) {
         return 0.299 * c.r + 0.587 * c.g + 0.114 * c.b
@@ -102,7 +102,7 @@ Rectangle {
     layer.enabled: true
     layer.effect: MultiEffect {
         shadowEnabled: true
-        shadowColor: "#1A000000"
+        shadowColor: Theme.shadowCard
         shadowBlur: 0.4
         shadowVerticalOffset: 1
         autoPaddingEnabled: false
@@ -188,7 +188,7 @@ Rectangle {
         radius: card.radius
         color: "transparent"
         border.width: 2
-        border.color: "#424242"
+        border.color: Theme.strokeStrong
         visible: card.dropHighlighted
     }
 
@@ -392,7 +392,7 @@ Rectangle {
                     anchors.centerIn: parent
                     visible: statusRow.isPlaying
                     running: visible
-                    barColor: card.hasAccent ? card.contrastColor : "#4CAF50"
+                    barColor: card.hasAccent ? card.contrastColor : Theme.positive
                 }
 
                 Rectangle {
@@ -402,7 +402,7 @@ Rectangle {
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottom: parent.bottom
                     visible: !statusRow.isPlaying
-                    color: card.hasAccent ? card.contrastColor : "#616161"
+                    color: card.hasAccent ? card.contrastColor : Theme.statusIdle
                 }
             }
 

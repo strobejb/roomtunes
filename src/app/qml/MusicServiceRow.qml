@@ -47,7 +47,7 @@ Item {
         x: 0
         width: parent.width + 16
         radius: 10
-        color: root.rowPressActive ? "#E8E8E8" : (root.rowHoverActive ? "#F5F5F5" : "transparent")
+        color: root.rowPressActive ? Theme.rowPressed : (root.rowHoverActive ? Theme.rowHover : "transparent")
     }
 
     // Declared before the RowLayout so the row-wide click target sits
@@ -81,7 +81,7 @@ Item {
             visible: root.trackNumber.length > 0
             text: root.trackNumber
             font.pixelSize: 12
-            color: "#9E9E9E"
+            color: Theme.textTertiary
         }
 
         Item {
@@ -95,7 +95,7 @@ Item {
                 antialiasing: true
                 layer.enabled: true
                 layer.samples: 4
-                color: "#BDBDBD"
+                color: Theme.placeholderBackground
                 visible: iconImage.status !== RoundedImage.Ready
             }
 
@@ -112,7 +112,7 @@ Item {
                 visible: iconImage.status !== RoundedImage.Ready
                 text: "♪"
                 font.pixelSize: 18
-                color: "#7A7A7A"
+                color: Theme.placeholderForeground
             }
 
             // Hover-to-play cue -- a plain darkening rect plus a plain
@@ -122,7 +122,7 @@ Item {
                 anchors.fill: parent
                 radius: root.circularIcon ? width / 2 : 6
                 antialiasing: true
-                color: "#000000"
+                color: Theme.artworkScrim
                 opacity: root.showPlayOverlay && mouseArea.containsMouse ? 0.45 : 0
                 visible: opacity > 0
                 Behavior on opacity { NumberAnimation { duration: 120 } }
@@ -142,7 +142,7 @@ Item {
             text: root.title
             font.pixelSize: Math.round(15 * UiScale.factor)
             font.weight: Typography.emphasisWeight
-            color: "#212121"
+            color: Theme.textPrimary
             elide: Text.ElideRight
         }
 
@@ -153,7 +153,7 @@ Item {
             // this row) can keep the button's own hover briefly true after
             // the mouse leaves, which is fine: closing the menu re-hides it.
             visible: root.showMenu && (mouseArea.containsMouse || hovered || root.menuOpen)
-            iconSource: "../resources/icons/three_dots_vertical.svg"
+            iconSource: Theme.icon("three_dots_vertical")
             iconSize: 16
             onClicked: root.menuRequested()
         }
@@ -162,7 +162,7 @@ Item {
         // sits to its right above, in normal RowLayout child order.
         Image {
             visible: root.showChevron
-            source: "../resources/icons/chevron_right.svg"
+            source: Theme.icon("chevron_right")
             sourceSize.width: 20
             sourceSize.height: 20
             opacity: 0.5

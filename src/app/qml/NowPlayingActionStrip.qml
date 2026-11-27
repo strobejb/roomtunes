@@ -7,8 +7,8 @@ Item {
     property var zone: null
     property var track: null
     property bool backgroundIsLight: true
-    property color controlHoverColor: Qt.rgba(0, 0, 0, 0.1)
-    property color controlPressedColor: Qt.rgba(0, 0, 0, 0.2)
+    property color controlHoverColor: Theme.hoverOverlay
+    property color controlPressedColor: Theme.pressedOverlay
     property bool volumeExpanded: false
     property bool isFavourited: false
     property string favouriteObjectId: ""

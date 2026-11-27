@@ -16,10 +16,10 @@ Item {
 
     property var zone // ZonePlayer* -- null when no zone is selected
     property bool backgroundIsLight: true
-    property color contrastColor: "#212121"
-    property color pillColor: "white"
-    property color controlHoverColor: Qt.rgba(0, 0, 0, 0.1)
-    property color controlPressedColor: Qt.rgba(0, 0, 0, 0.2)
+    property color contrastColor: Theme.textPrimary
+    property color pillColor: Theme.surface
+    property color controlHoverColor: Theme.hoverOverlay
+    property color controlPressedColor: Theme.pressedOverlay
     property bool expandOnHover: true
     function blendToward(base, target, amount) {
         return Qt.rgba(

@@ -3,7 +3,7 @@ import QtQuick
 Item {
     id: root
 
-    property color barColor: "#4CAF50"
+    property color barColor: Theme.positive
     property bool running: true
 
     width: 18

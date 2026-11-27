@@ -12,12 +12,12 @@ Item {
     property int iconSize: 16
     property string label: ""
     property int fontPixelSize: 14
-    property color textColor: "#212121"
+    property color textColor: Theme.textPrimary
     // See IconButton.qml -- same override pattern for callers that want a
     // persistently-visible background rather than transparent-until-hover.
     property color idleColor: "transparent"
-    property color hoverColor: "#F0F0F0"
-    property color pressedColor: "#D0D0D0"
+    property color hoverColor: Theme.hover
+    property color pressedColor: Theme.pressed
 
     signal clicked()
 
