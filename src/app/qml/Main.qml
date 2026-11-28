@@ -175,6 +175,16 @@ ApplicationWindow {
         property: "mode"
         value: appSettings.themeMode
     }
+    Binding {
+        target: Theme
+        property: "palettes"
+        value: paletteStore.palettes
+    }
+    Binding {
+        target: Theme
+        property: "paletteId"
+        value: appSettings.palette
+    }
 
     onSelectedZoneChanged: {
         if (selectedZone) {

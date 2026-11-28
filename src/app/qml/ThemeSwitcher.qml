@@ -1,135 +1,283 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Layouts
 import QtQuick.Shapes
 
-// GNOME-style "style switcher": a row of three swatch circles
-// (Follow System / Light / Dark) shown at the top of the app menu. Each
-// swatch previews the surface color of the palette it selects; the
-// current choice gets an accent ring plus a small check badge.
+// App menu header: a GNOME-style "style switcher" (Follow System / Light /
+// Dark swatch circles) followed by a palette list (built-in Default plus
+// one row per *.palette file from PaletteStore).
 //
-// Picking a swatch writes appSettings.themeMode, which Main.qml binds
-// into Theme.mode -- so the choice applies instantly and persists.
+// Swatches preview the current palette's light/dark base colors; the
+// current choice gets an accent ring plus a small check badge. Picking a
+// style or palette writes appSettings.themeMode / appSettings.palette,
+// which Main.qml binds into Theme -- so choices apply instantly (the menu
+// stays open for comparing) and persist.
 Item {
     id: root
 
     readonly property string currentMode: appSettings.themeMode
+    readonly property string currentPalette: Theme.userPalette ? Theme.userPalette.id : ""
 
     readonly property int swatchSize: 44
     readonly property int ringGap: 3
     readonly property int ringWidth: 2
 
-    implicitWidth: row.implicitWidth + 24
-    implicitHeight: row.implicitHeight + 16
+    readonly property color lightSwatch: Theme.previewLight
+    readonly property color darkSwatch: Theme.previewDark
 
-    readonly property color lightSwatch: Theme.lightPalette.surface
-    readonly property color darkSwatch: Theme.darkPalette.surface
+    implicitWidth: Math.max(row.implicitWidth + 24, 220)
+    implicitHeight: column.implicitHeight
 
-    Row {
-        id: row
-        anchors.centerIn: parent
-        spacing: 14
+    function inkFor(c) {
+        return Theme.luminance(c) > 0.55 ? Theme.inkOnLight : Theme.inkOnDark
+    }
 
-        Repeater {
-            model: [
-                { mode: "system", label: qsTr("Follow System Style") },
-                { mode: "light",  label: qsTr("Light Style") },
-                { mode: "dark",   label: qsTr("Dark Style") }
-            ]
+    ColumnLayout {
+        id: column
+        anchors.left: parent.left
+        anchors.right: parent.right
+        spacing: 2
 
-            delegate: Item {
-                id: option
-                readonly property bool selected: root.currentMode === modelData.mode
-                width: root.swatchSize + 2 * (root.ringGap + root.ringWidth)
-                height: width
+        Item {
+            Layout.fillWidth: true
+            implicitHeight: row.implicitHeight + 16
 
-                // Selection / hover ring
-                Rectangle {
-                    anchors.fill: parent
-                    radius: width / 2
-                    color: "transparent"
-                    border.width: root.ringWidth
-                    border.color: option.selected
-                        ? Theme.selectionRing
-                        : (mouseArea.containsMouse ? Theme.divider : "transparent")
-                    Behavior on border.color { ColorAnimation { duration: 120 } }
-                }
+            Row {
+                id: row
+                anchors.centerIn: parent
+                spacing: 14
 
-                // Swatch. "system" is split diagonally: light top-left,
-                // dark bottom-right (drawn as an antialiased half-disc).
-                Rectangle {
-                    id: swatch
-                    anchors.centerIn: parent
-                    width: root.swatchSize
-                    height: width
-                    radius: width / 2
-                    antialiasing: true
-                    color: modelData.mode === "dark" ? root.darkSwatch : root.lightSwatch
-                }
+                Repeater {
+                    model: [
+                        { mode: "system", label: qsTr("Follow System Style") },
+                        { mode: "light",  label: qsTr("Light Style") },
+                        { mode: "dark",   label: qsTr("Dark Style") }
+                    ]
 
-                Shape {
-                    visible: modelData.mode === "system"
-                    anchors.fill: swatch
-                    preferredRendererType: Shape.CurveRenderer
+                    delegate: Item {
+                        id: option
+                        readonly property bool selected: root.currentMode === modelData.mode
+                        width: root.swatchSize + 2 * (root.ringGap + root.ringWidth)
+                        height: width
 
-                    ShapePath {
-                        id: darkHalf
-                        readonly property real r: root.swatchSize / 2
-                        readonly property real d: r * Math.SQRT1_2
-                        strokeWidth: -1
-                        fillColor: root.darkSwatch
-                        startX: darkHalf.r + darkHalf.d
-                        startY: darkHalf.r - darkHalf.d
-                        PathArc {
-                            x: darkHalf.r - darkHalf.d
-                            y: darkHalf.r + darkHalf.d
-                            radiusX: darkHalf.r
-                            radiusY: darkHalf.r
-                            direction: PathArc.Clockwise
+                        // Selection / hover ring
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: width / 2
+                            color: "transparent"
+                            border.width: root.ringWidth
+                            border.color: option.selected
+                                ? Theme.selectionRing
+                                : (mouseArea.containsMouse ? Theme.divider : "transparent")
+                            Behavior on border.color { ColorAnimation { duration: 120 } }
                         }
+
+                        // Swatch. "system" is split diagonally: light
+                        // top-left, dark bottom-right (an antialiased
+                        // half-disc).
+                        Rectangle {
+                            id: swatch
+                            anchors.centerIn: parent
+                            width: root.swatchSize
+                            height: width
+                            radius: width / 2
+                            antialiasing: true
+                            color: modelData.mode === "dark" ? root.darkSwatch : root.lightSwatch
+                        }
+
+                        Shape {
+                            visible: modelData.mode === "system"
+                            anchors.fill: swatch
+                            preferredRendererType: Shape.CurveRenderer
+
+                            ShapePath {
+                                id: darkHalf
+                                readonly property real r: root.swatchSize / 2
+                                readonly property real d: r * Math.SQRT1_2
+                                strokeWidth: -1
+                                fillColor: root.darkSwatch
+                                startX: darkHalf.r + darkHalf.d
+                                startY: darkHalf.r - darkHalf.d
+                                PathArc {
+                                    x: darkHalf.r - darkHalf.d
+                                    y: darkHalf.r + darkHalf.d
+                                    radiusX: darkHalf.r
+                                    radiusY: darkHalf.r
+                                    direction: PathArc.Clockwise
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            anchors.fill: swatch
+                            radius: width / 2
+                            antialiasing: true
+                            color: "transparent"
+                            border.width: 1
+                            border.color: Theme.divider
+                        }
+
+                        // Check badge
+                        Rectangle {
+                            visible: option.selected
+                            width: 18
+                            height: 18
+                            radius: 9
+                            anchors.right: parent.right
+                            anchors.bottom: parent.bottom
+                            color: Theme.selectionRing
+                            border.width: 2
+                            border.color: Theme.popupBackground
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: "✓"
+                                font.pixelSize: 11
+                                font.bold: true
+                                color: root.inkFor(Theme.selectionRing)
+                            }
+                        }
+
+                        MouseArea {
+                            id: mouseArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: appSettings.themeMode = modelData.mode
+                        }
+
+                        ToolTip.visible: mouseArea.containsMouse
+                        ToolTip.delay: 600
+                        ToolTip.text: modelData.label
                     }
                 }
+            }
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 1
+            Layout.topMargin: 4
+            Layout.bottomMargin: 4
+            color: Theme.divider
+        }
+
+        // Palette rows: built-in Default, then each user palette.
+        Repeater {
+            model: [{ id: "", name: qsTr("Default") }].concat(paletteStore.palettes)
+
+            delegate: Item {
+                id: paletteRow
+                readonly property bool selected: root.currentPalette === modelData.id
+                // Preview the section the current style would pick.
+                readonly property var section: modelData.id === ""
+                    ? null
+                    : (Theme.styleDark ? (modelData.dark || modelData.light) : (modelData.light || modelData.dark))
+                readonly property var sectionBase: section ? Theme.toColor(section.base) : null
+                readonly property var sectionHighlight: section ? Theme.toColor(section.highlight) : null
+                readonly property color baseColor: sectionBase
+                    ? sectionBase
+                    : (Theme.styleDark ? Theme.darkPalette.surface : Theme.lightPalette.surface)
+                readonly property color highlightColor: sectionHighlight
+                    ? sectionHighlight
+                    : (Theme.styleDark ? Theme.darkPalette.selectionRing : Theme.lightPalette.selectionRing)
+
+                Layout.fillWidth: true
+                implicitHeight: 32
 
                 Rectangle {
-                    anchors.fill: swatch
-                    radius: width / 2
-                    antialiasing: true
-                    color: "transparent"
-                    border.width: 1
-                    border.color: Theme.divider
+                    anchors.fill: parent
+                    radius: 6
+                    color: paletteMouseArea.pressed
+                        ? Theme.pressed
+                        : (paletteMouseArea.containsMouse ? Theme.hover : "transparent")
                 }
 
-                // Check badge
+                // Mini swatch: palette base with a highlight dot.
                 Rectangle {
-                    visible: option.selected
+                    id: miniSwatch
+                    anchors.left: parent.left
+                    anchors.leftMargin: 12
+                    anchors.verticalCenter: parent.verticalCenter
                     width: 18
                     height: 18
                     radius: 9
-                    anchors.right: parent.right
-                    anchors.bottom: parent.bottom
-                    color: Theme.selectionRing
-                    border.width: 2
-                    border.color: Theme.popupBackground
+                    antialiasing: true
+                    color: paletteRow.baseColor
+                    border.width: 1
+                    border.color: Theme.divider
 
-                    Text {
+                    Rectangle {
                         anchors.centerIn: parent
-                        text: "✓"
-                        font.pixelSize: 11
-                        font.bold: true
-                        color: Theme.inkOnDark
+                        width: 8
+                        height: 8
+                        radius: 4
+                        antialiasing: true
+                        color: paletteRow.highlightColor
                     }
                 }
 
+                Text {
+                    anchors.left: miniSwatch.right
+                    anchors.leftMargin: 10
+                    anchors.right: check.left
+                    anchors.rightMargin: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: modelData.name
+                    elide: Text.ElideRight
+                    font.pixelSize: 13
+                    color: Theme.textPrimary
+                }
+
+                Text {
+                    id: check
+                    anchors.right: parent.right
+                    anchors.rightMargin: 14
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "✓"
+                    font.pixelSize: 13
+                    font.bold: true
+                    color: Theme.selectionRing
+                    opacity: paletteRow.selected ? 1 : 0
+                }
+
                 MouseArea {
-                    id: mouseArea
+                    id: paletteMouseArea
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: appSettings.themeMode = modelData.mode
+                    onClicked: appSettings.palette = modelData.id
                 }
+            }
+        }
 
-                ToolTip.visible: mouseArea.containsMouse
-                ToolTip.delay: 600
-                ToolTip.text: modelData.label
+        Item {
+            Layout.fillWidth: true
+            implicitHeight: 32
+
+            Rectangle {
+                anchors.fill: parent
+                radius: 6
+                color: folderMouseArea.pressed
+                    ? Theme.pressed
+                    : (folderMouseArea.containsMouse ? Theme.hover : "transparent")
+            }
+
+            Text {
+                anchors.left: parent.left
+                anchors.leftMargin: 14
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Open Palettes Folder…")
+                font.pixelSize: 13
+                color: Theme.textSecondary
+            }
+
+            MouseArea {
+                id: folderMouseArea
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: Qt.openUrlExternally(paletteStore.directoryUrl)
             }
         }
     }

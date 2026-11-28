@@ -14,6 +14,7 @@
 #include "models/QueueModel.h"
 #include "models/RecentlyPlayedModel.h"
 #include "settings/AppSettings.h"
+#include "settings/PaletteStore.h"
 #include "settings/BrowseHistoryStore.h"
 #include "settings/Settings.h"
 #include "ui/RoundedImage.h"
@@ -51,6 +52,7 @@ int main(int argc, char *argv[])
 
     Household             household;
     AppSettings           appSettings;
+    PaletteStore          paletteStore({QStringLiteral(":/qt/qml/RoomTunes/resources/palettes/catch22.palette")});
     BrowseHistoryStore    browseHistory;
     GroupedZoneModel      groupsModel(&household);
     MusicServiceListModel musicServiceModel(&household, &browseHistory);
@@ -62,6 +64,7 @@ int main(int argc, char *argv[])
 
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty(QStringLiteral("appSettings"), &appSettings);
+    engine.rootContext()->setContextProperty(QStringLiteral("paletteStore"), &paletteStore);
     engine.rootContext()->setContextProperty(QStringLiteral("household"), &household);
     engine.rootContext()->setContextProperty(QStringLiteral("browseHistory"), &browseHistory);
     engine.rootContext()->setContextProperty(QStringLiteral("groupsModel"), &groupsModel);

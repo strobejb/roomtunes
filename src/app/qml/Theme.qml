@@ -5,10 +5,19 @@ import QtQuick
 // here by *semantic role* (what it's for), never by literal value, so a
 // whole palette can be swapped at once.
 //
-//   mode       "system" (follow the OS light/dark setting), "light", "dark"
-//   overrides  user-defined palette: { roleName: color, ... } layered on top
-//              of whichever base palette mode selects, so a custom theme
-//              only needs to name the roles it changes.
+//   mode       style: "system" (follow the OS light/dark setting), "light",
+//              "dark"
+//   palettes   user palettes from PaletteStore (*.palette files)
+//   paletteId  selected user palette's id; "" = built-in default palette
+//   overrides  ad-hoc { roleName: color } layered on top of everything
+//
+// A user palette has a [light] and/or [dark] section; the style picks one
+// (falling back to whichever exists). Each section gives a few seed colors
+// -- window, base, text, highlight -- from which derivePalette() computes
+// every role, plus optional explicit roles by name. Whether the result is
+// "dark" (and so which icon variants are used) follows the section's base
+// color, not the requested style, so a dark-only palette still gets light
+// icons when the style is Light.
 //
 // Some roles are deliberately the same in both palettes (the "contrast"
 // group, closeHover, artworkScrim): they sit on top of album-art-derived
@@ -18,10 +27,142 @@ QtObject {
     id: theme
 
     property string mode: "system"
+    property var palettes: []
+    property string paletteId: ""
     property var overrides: ({})
 
     readonly property bool systemDark: Qt.styleHints.colorScheme === Qt.ColorScheme.Dark
-    readonly property bool dark: mode === "dark" || (mode === "system" && systemDark)
+    readonly property bool styleDark: mode === "dark" || (mode === "system" && systemDark)
+
+    readonly property var userPalette: findPalette(palettes, paletteId)
+    readonly property var userSection: userPalette
+        ? (styleDark ? (userPalette.dark || userPalette.light) : (userPalette.light || userPalette.dark))
+        : null
+    readonly property var userBase: userSection ? toColor(userSection.base) : null
+    readonly property bool dark: userBase ? luminance(userBase) < 0.5 : styleDark
+
+    // Swatch previews for the style switcher: what Light / Dark would look
+    // like with the current palette.
+    readonly property color previewLight: sectionBase(userPalette ? (userPalette.light || userPalette.dark) : null,
+                                                      lightPalette.surface)
+    readonly property color previewDark: sectionBase(userPalette ? (userPalette.dark || userPalette.light) : null,
+                                                     darkPalette.surface)
+
+    function findPalette(list, id) {
+        if (!id || !list)
+            return null
+        for (var i = 0; i < list.length; ++i) {
+            if (list[i].id === id)
+                return list[i]
+        }
+        return null
+    }
+
+    function toColor(value) {
+        if (!value)
+            return null
+        try {
+            var c = Qt.color(value)
+            return c && c.valid ? c : null
+        } catch (e) {
+            return null
+        }
+    }
+
+    function sectionBase(section, fallback) {
+        var c = section ? toColor(section.base) : null
+        return c ? c : fallback
+    }
+
+    function luminance(c) {
+        return 0.299 * c.r + 0.587 * c.g + 0.114 * c.b
+    }
+
+    function mix(a, b, t) {
+        return Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, 1)
+    }
+
+    function withAlpha(c, a) {
+        return Qt.rgba(c.r, c.g, c.b, a)
+    }
+
+    // Roles computed from a user palette section's seed colors. Seeds that
+    // are missing fall back to the built-in palette for the same darkness;
+    // explicitly named roles in the section win over anything derived.
+    function derivePalette(section, isDark) {
+        var out = {}
+        if (!section)
+            return out
+
+        var builtin = isDark ? darkPalette : lightPalette
+        var B = toColor(section.base) || Qt.color(builtin.surface)
+        var T = toColor(section.text) || Qt.color(builtin.textPrimary)
+        var H = toColor(section.highlight) || Qt.color(builtin.selectionRing)
+        var W = toColor(section.window) || mix(B, Qt.rgba(0, 0, 0, 1), isDark ? 0.2 : 0.08)
+        var ink = function (t) { return mix(B, T, t) }   // text blended into base
+        var fade = function (t) { return mix(T, B, t) }  // base blended into text
+
+        out.windowBackground = W
+        out.surface = B
+        out.surfaceAlt = ink(0.04)
+        out.popupBackground = isDark ? ink(0.06) : B
+
+        out.textPrimary = T
+        out.textSecondary = fade(0.30)
+        out.textTertiary = fade(0.45)
+        out.textChrome = fade(0.15)
+
+        out.hover = ink(0.08)
+        out.pressed = ink(0.16)
+        out.buttonBackground = ink(0.08)
+        out.buttonHover = ink(0.12)
+        out.buttonPressed = ink(0.18)
+        out.buttonEmphasis = ink(0.10)
+        out.buttonEmphasisHover = ink(0.16)
+        out.buttonEmphasisPressed = ink(0.24)
+        out.chipSelected = ink(0.20)
+        out.fieldBackground = ink(0.08)
+
+        out.rowHover = ink(0.04)
+        out.rowPressed = ink(0.08)
+        out.rowCurrent = mix(B, H, 0.18)
+        out.tileBackground = ink(0.05)
+        out.tilePressed = ink(0.10)
+
+        out.placeholderBackground = ink(0.18)
+        out.placeholderForeground = ink(0.45)
+
+        out.divider = ink(0.12)
+        out.strokeStrong = fade(0.15)
+        out.iconDefault = fade(0.15)
+        out.iconDisabled = ink(0.25)
+        out.statusInactive = ink(0.30)
+        out.statusIdle = ink(0.55)
+        out.toggleOff = ink(0.25)
+        out.selectionRing = H
+        out.positive = H
+        out.noArtworkAccent = T
+
+        out.scrollbarThumb = ink(0.22)
+        out.scrollbarThumbHover = ink(0.32)
+        out.scrollbarThumbPressed = ink(0.45)
+
+        out.hoverOverlay = withAlpha(T, 0.10)
+        out.pressedOverlay = withAlpha(T, 0.20)
+
+        out.windowButtonHover = withAlpha(T, 0.12)
+        out.windowButtonPressed = withAlpha(T, 0.20)
+        out.windowButtonPressedWin = mix(W, T, 0.15)
+
+        for (var key in section) {
+            if (builtin.hasOwnProperty(key)) {
+                var c = toColor(section[key])
+                if (c)
+                    out[key] = c
+            }
+        }
+        return out
+    }
 
     readonly property var lightPalette: ({
         // Surfaces
@@ -207,7 +348,8 @@ QtObject {
         return c.valid ? c : noArtworkAccent
     }
 
-    readonly property var palette: Object.assign({}, dark ? darkPalette : lightPalette, overrides)
+    readonly property var palette: Object.assign({}, dark ? darkPalette : lightPalette,
+                                                 derivePalette(userSection, dark), overrides)
 
     // Surfaces
     readonly property color windowBackground: palette.windowBackground

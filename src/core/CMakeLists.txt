@@ -7,6 +7,8 @@ qt_add_library(roomtunes_core STATIC
     settings/Settings.cpp
     settings/AppSettings.h
     settings/AppSettings.cpp
+    settings/PaletteStore.h
+    settings/PaletteStore.cpp
     settings/BrowseHistoryStore.h
     settings/BrowseHistoryStore.cpp
 

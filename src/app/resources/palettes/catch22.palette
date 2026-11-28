@@ -1,0 +1,18 @@
+# Catch22, from the Ptyxis palette of the same name
+# (~/.local/share/org.gnome.Ptyxis/palettes/catch22.palette).
+# Dark only: RoomTunes uses it for the light style too.
+#
+# Seeds: window, base, text, highlight -- every other color is derived
+# from them. Any individual Theme role can also be set directly, in
+# kebab-case (see src/app/qml/Theme.qml for the full list).
+[palette]
+name=Catch22
+
+[dark]
+window=#241F29
+base=#2C2632
+text=#FFE5CD
+highlight=#74DFC4
+positive=#AFD686
+error=#EB64B9
+text-tertiary=#91889B

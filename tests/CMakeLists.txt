@@ -35,3 +35,11 @@ target_include_directories(roomtunes_sonos_zone_control_tests PRIVATE ${CMAKE_CU
 target_link_libraries(roomtunes_sonos_zone_control_tests PRIVATE Qt6::Test roomtunes_core)
 
 add_test(NAME roomtunes_sonos_zone_control_tests COMMAND roomtunes_sonos_zone_control_tests)
+
+qt_add_executable(roomtunes_palette_store_tests
+    palette_store_tests.cpp
+)
+
+target_link_libraries(roomtunes_palette_store_tests PRIVATE Qt6::Test roomtunes_core)
+
+add_test(NAME roomtunes_palette_store_tests COMMAND roomtunes_palette_store_tests)
