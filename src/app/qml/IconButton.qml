@@ -34,11 +34,10 @@ Item {
             : (mouseArea.containsMouse ? button.hoverColor : button.idleColor)
     }
 
-    Image {
+    SvgIcon {
         anchors.centerIn: parent
         source: button.iconSource
-        sourceSize.width: button.iconSize
-        sourceSize.height: button.iconSize
+        size: button.iconSize
         smooth: true
     }
 

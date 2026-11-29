@@ -54,6 +54,7 @@ Item {
         anchors.fill: parent
         clip: true
         layer.enabled: true
+        layer.textureSize: UiScale.layerSize(width, height)
         visible: false
 
         Text {
@@ -71,6 +72,7 @@ Item {
         id: fadeMask
         anchors.fill: parent
         layer.enabled: true
+        layer.textureSize: UiScale.layerSize(width, height)
         visible: false
 
         Rectangle {

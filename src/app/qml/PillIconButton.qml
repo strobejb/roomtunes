@@ -38,11 +38,10 @@ Item {
         anchors.centerIn: parent
         spacing: 6
 
-        Image {
+        SvgIcon {
             visible: !!button.iconSource.toString()
             source: button.iconSource
-            sourceSize.width: button.iconSize
-            sourceSize.height: button.iconSize
+            size: button.iconSize
             smooth: true
         }
 

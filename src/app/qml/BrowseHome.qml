@@ -323,11 +323,10 @@ Item {
                     width: 32
                     height: 32
 
-                    Image {
+                    SvgIcon {
                         anchors.centerIn: parent
                         source: Theme.icon("search")
-                        sourceSize.width: 18
-                        sourceSize.height: 18
+                        size: 18
                         smooth: true
                     }
 

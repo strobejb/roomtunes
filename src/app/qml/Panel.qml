@@ -17,6 +17,7 @@ Rectangle {
     }
 
     layer.enabled: true
+    layer.textureSize: UiScale.layerSize(width, height)
     layer.effect: MultiEffect {
         shadowEnabled: true
         shadowColor: Theme.shadowPanel

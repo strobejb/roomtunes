@@ -115,11 +115,10 @@ Item {
                     color: backMouseArea.containsMouse ? Theme.hover : "transparent"
                 }
 
-                Image {
+                SvgIcon {
                     anchors.centerIn: parent
                     source: Theme.icon("chevron_left")
-                    sourceSize.width: 26
-                    sourceSize.height: 26
+                    size: 26
                 }
 
                 MouseArea {

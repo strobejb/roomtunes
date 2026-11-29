@@ -57,6 +57,7 @@ Item {
         }
 
         layer.enabled: true
+        layer.textureSize: UiScale.layerSize(width, height)
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: Theme.shadowPanel
@@ -106,13 +107,12 @@ Item {
                 elide: Text.ElideRight
             }
 
-            Image {
+            SvgIcon {
                 visible: !root.expanded
                 source: root.backgroundIsLight
                         ? "../resources/icons/triangle_down.svg"
                         : "../resources/icons/triangle_down_light.svg"
-                sourceSize.width: 10
-                sourceSize.height: 10
+                size: 10
             }
 
             IconButton {

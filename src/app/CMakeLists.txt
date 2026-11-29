@@ -14,6 +14,8 @@ qt_add_executable(RoomTunes
     version.h
     ui/RoundedImage.h
     ui/RoundedImage.cpp
+    ui/ZoomWheelFilter.h
+    ui/ZoomWheelFilter.cpp
     desktop/chrome/PlatformChrome.h
     desktop/chrome/PlatformChrome.cpp
     desktop/chrome/WindowsChrome.h
@@ -39,6 +41,7 @@ qt_add_qml_module(RoomTunes
     QML_FILES
         qml/Main.qml
         qml/UiScale.qml
+        qml/SvgIcon.qml
         qml/BrowseGrid.qml
         qml/Typography.qml
         qml/Theme.qml

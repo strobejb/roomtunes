@@ -4,8 +4,10 @@ import QtQuick.Layouts
 import QtQuick.Shapes
 
 // App menu header: a GNOME-style "style switcher" (Follow System / Light /
-// Dark swatch circles) followed by a palette list (built-in Default plus
-// one row per *.palette file from PaletteStore).
+// Dark swatch circles) and a palette list (built-in Default plus
+// one row per *.palette file from PaletteStore), with a Zoom row
+// ([-] 120% [+], same as Ctrl+wheel / Ctrl+=/-; click the % to reset)
+// between the two.
 //
 // Swatches preview the current palette's light/dark base colors; the
 // current choice gets an accent ring plus a small check badge. Picking a
@@ -150,6 +152,102 @@ Item {
                         ToolTip.delay: 600
                         ToolTip.text: modelData.label
                     }
+                }
+            }
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 1
+            Layout.topMargin: 4
+            Layout.bottomMargin: 4
+            color: Theme.divider
+        }
+
+        // Zoom: [-] 120% [+]. Writes appSettings.uiZoom like Ctrl+wheel,
+        // so the whole app (this menu included) rescales live.
+        Item {
+            id: zoomRow
+            Layout.fillWidth: true
+            implicitHeight: 36
+
+            readonly property real zoom: appSettings.uiZoom
+            // Half a step of slack so floating-point noise never leaves a
+            // button enabled at the limit.
+            readonly property bool canZoomOut: zoom > appSettings.uiZoomMin + 0.05
+            readonly property bool canZoomIn: zoom < appSettings.uiZoomMax - 0.05
+
+            Text {
+                anchors.left: parent.left
+                anchors.leftMargin: 14
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Zoom")
+                font.pixelSize: 13
+                color: Theme.textPrimary
+            }
+
+            Row {
+                anchors.right: parent.right
+                anchors.rightMargin: 6
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 2
+
+                component ZoomButton: Rectangle {
+                    id: zoomButton
+                    property alias label: zoomButtonLabel.text
+                    property int labelPixelSize: 16
+                    property string tip
+                    signal clicked()
+
+                    width: 32
+                    height: 28
+                    radius: 6
+                    color: !enabled ? "transparent"
+                         : zoomButtonMouse.pressed ? Theme.pressed
+                         : zoomButtonMouse.containsMouse ? Theme.hover
+                         : "transparent"
+
+                    Text {
+                        id: zoomButtonLabel
+                        anchors.centerIn: parent
+                        font.pixelSize: zoomButton.labelPixelSize
+                        color: Theme.textPrimary
+                        opacity: zoomButton.enabled ? 1 : 0.35
+                    }
+
+                    MouseArea {
+                        id: zoomButtonMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: zoomButton.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                        onClicked: zoomButton.clicked()
+                    }
+
+                    ToolTip.visible: zoomButtonMouse.containsMouse && tip.length > 0
+                    ToolTip.delay: 600
+                    ToolTip.text: tip
+                }
+
+                ZoomButton {
+                    label: "−"
+                    enabled: zoomRow.canZoomOut
+                    tip: qsTr("Zoom Out (Ctrl+−)")
+                    onClicked: appSettings.stepUiZoom(-1)
+                }
+
+                ZoomButton {
+                    width: 52
+                    label: Math.round(zoomRow.zoom * 100) + "%"
+                    labelPixelSize: 13
+                    tip: qsTr("Reset Zoom (Ctrl+0)")
+                    onClicked: appSettings.stepUiZoom(0)
+                }
+
+                ZoomButton {
+                    label: "+"
+                    enabled: zoomRow.canZoomIn
+                    tip: qsTr("Zoom In (Ctrl++)")
+                    onClicked: appSettings.stepUiZoom(1)
                 }
             }
         }

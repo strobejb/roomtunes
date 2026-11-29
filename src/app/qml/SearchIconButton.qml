@@ -18,11 +18,10 @@ Item {
         color: mouseArea.containsMouse ? Theme.hover : "transparent"
     }
 
-    Image {
+    SvgIcon {
         anchors.centerIn: parent
         source: Theme.icon("search")
-        sourceSize.width: 18
-        sourceSize.height: 18
+        size: 18
         smooth: true
     }
 

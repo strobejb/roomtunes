@@ -293,11 +293,10 @@ Item {
                     color: backMouseArea.containsMouse ? Theme.hover : "transparent"
                 }
 
-                Image {
+                SvgIcon {
                     anchors.centerIn: parent
                     source: Theme.icon("chevron_left")
-                    sourceSize.width: 26
-                    sourceSize.height: 26
+                    size: 26
                 }
 
                 MouseArea {
@@ -452,11 +451,10 @@ Item {
                     width: 32
                     height: 32
 
-                    Image {
+                    SvgIcon {
                         anchors.centerIn: parent
                         source: Theme.icon("search")
-                        sourceSize.width: 18
-                        sourceSize.height: 18
+                        size: 18
                     }
 
                     MouseArea {
@@ -701,6 +699,7 @@ Item {
                                     radius: 14
                                     antialiasing: true
                                     layer.enabled: true
+                                    layer.textureSize: UiScale.layerSize(width, height)
                                     layer.samples: 4
                                     color: Theme.placeholderBackground
                                     visible: serviceRootIconImage.status !== RoundedImage.Ready
@@ -754,6 +753,7 @@ Item {
                                     radius: 8
                                     antialiasing: true
                                     layer.enabled: true
+                                    layer.textureSize: UiScale.layerSize(width, height)
                                     layer.samples: 4
                                     color: Theme.placeholderBackground
                                     visible: folderArtImage.status !== RoundedImage.Ready
@@ -823,11 +823,10 @@ Item {
                                             Layout.preferredWidth: 24
                                             Layout.preferredHeight: 24
 
-                                            Image {
+                                            SvgIcon {
                                                 anchors.centerIn: parent
                                                 source: Theme.icon("play")
-                                                sourceSize.width: 16
-                                                sourceSize.height: 16
+                                                size: 16
                                             }
                                         }
 

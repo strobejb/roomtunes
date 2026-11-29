@@ -92,15 +92,14 @@ Item {
         }
     }
 
-    Image {
+    SvgIcon {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
         anchors.topMargin: (root.iconHeight - height) / 2
         source: root.backgroundIsLight
             ? "../resources/icons/" + root.volumeIconName + ".svg"
             : "../resources/icons/" + root.volumeIconName + "_light.svg"
-        sourceSize.width: 26
-        sourceSize.height: 26
+        size: 26
         smooth: true
         opacity: root.stateKnown ? 1.0 : 0.45
     }

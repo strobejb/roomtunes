@@ -108,7 +108,7 @@ RowLayout {
             return root.blendToward(root.buttonFillColor, Qt.rgba(0.5, 0.5, 0.5, 1), amount)
         }
 
-        Image {
+        SvgIcon {
             anchors.centerIn: parent
             // buttonIconColor is contrastColor's *inverse* (this icon
             // sits on the button's fill, which is contrastColor, not
@@ -121,8 +121,7 @@ RowLayout {
                     ? "../resources/icons/" + name + "_light.svg"
                     : "../resources/icons/" + name + ".svg"
             }
-            sourceSize.width: Math.round(26 * root.sizeScale)
-            sourceSize.height: Math.round(26 * root.sizeScale)
+            size: Math.round(26 * root.sizeScale)
             smooth: true
         }
 

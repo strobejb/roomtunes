@@ -56,12 +56,11 @@ Item {
         }
     }
 
-    Image {
+    SvgIcon {
         anchors.centerIn: parent
         visible: button.useSymbolicIcon
         source: button.symbolicIconSource
-        sourceSize.width: 16
-        sourceSize.height: 16
+        size: 16
         smooth: true
     }
 

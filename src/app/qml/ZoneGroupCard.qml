@@ -100,6 +100,7 @@ Rectangle {
     }
 
     layer.enabled: true
+    layer.textureSize: UiScale.layerSize(width, height)
     layer.effect: MultiEffect {
         shadowEnabled: true
         shadowColor: Theme.shadowCard
@@ -550,11 +551,10 @@ Rectangle {
                                       : "transparent")
                         }
 
-                        Image {
+                        SvgIcon {
                             anchors.centerIn: parent
                             source: card.backgroundIsLight ? "../resources/icons/settings.svg" : "../resources/icons/settings_light.svg"
-                            sourceSize.width: 16
-                            sourceSize.height: 16
+                            size: 16
                         }
 
                         MouseArea {

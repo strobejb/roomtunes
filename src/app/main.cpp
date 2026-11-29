@@ -21,6 +21,7 @@
 #include "settings/BrowseHistoryStore.h"
 #include "settings/Settings.h"
 #include "ui/RoundedImage.h"
+#include "ui/ZoomWheelFilter.h"
 #include "version.h"
 #include "zone/Household.h"
 
@@ -91,6 +92,14 @@ int main(int argc, char *argv[])
     }
 
     household.startDiscovery();
+
+    // Ctrl+wheel zoom (see UiScale.zoom), plus RoundedImage's own render
+    // resolution, which has to follow the zoom from C++.
+    ZoomWheelFilter zoomWheelFilter(&appSettings);
+    app.installEventFilter(&zoomWheelFilter);
+    RoundedImage::setRenderZoom(appSettings.uiZoom());
+    QObject::connect(&appSettings, &AppSettings::uiZoomChanged, &app,
+                     [&appSettings]() { RoundedImage::setRenderZoom(appSettings.uiZoom()); });
 
     PlatformChrome platformChrome;
     QueueModel     queueModel;

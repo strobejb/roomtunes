@@ -61,10 +61,31 @@ ApplicationWindow {
     // visible binding below) once it would otherwise need to shrink to
     // that floor, so the true achievable minimum never actually needs
     // zonesColumn's floor accounted for.
-    minimumWidth: nowPlaying.minimumCompactWidth + BrowseGrid.minimumColumnWidth
-                  + 20 // RowLayout spacing -- one gap, between 2 columns, once Zones is hidden
-                  + 20 * 2 // RowLayout Layout.margins (left + right)
+    //
+    // Everything except shadowMargin is in zoomed (logical) units -- see
+    // zoomRoot below -- so it's multiplied back up to real window pixels.
+    minimumWidth: Math.ceil((nowPlaying.minimumCompactWidth + BrowseGrid.minimumColumnWidth
+                             + 20 // RowLayout spacing -- one gap, between 2 columns, once Zones is hidden
+                             + 20 * 2) // RowLayout Layout.margins (left + right)
+                            * UiScale.zoom)
                   + shadowMargin * 2
+
+    // Vertical counterpart of minimumWidth: title bar, Now Playing at its
+    // full preferred height, the compact zone picker (only once Zones has
+    // folded away) and the Queue at its own Layout.minimumHeight. Never
+    // binds at 100% zoom in practice (it comes to roughly 520-590px), but
+    // zooming in makes it grow, so the window gets taller instead of the
+    // Queue being pushed off the bottom edge. Uses the collapsed compact
+    // picker height (44), not its live one, so expanding it can't resize
+    // the window.
+    minimumHeight: Math.ceil((titleBar.implicitHeight
+                              + 20 * 2 // contentRow Layout.margins (top + bottom)
+                              + nowPlaying.preferredHeight
+                              + (zonesColumn.visible ? 0 : 44 + 20) // compact zone picker + its spacing
+                              + 20 // spacing above the Queue
+                              + queuePanel.Layout.minimumHeight)
+                             * UiScale.zoom)
+                   + shadowMargin * 2
 
     property var selectedZone: null
     property bool compactZonesExpanded: false
@@ -135,10 +156,62 @@ ApplicationWindow {
         value: window.width
     }
 
+    // Unlike UiScale.windowWidth above (real pixels, so zooming in
+    // doesn't also shrink the headline text back down), Browse sizes from
+    // the zoomed width: zooming in leaves room for fewer tiles across.
     Binding {
         target: BrowseGrid
         property: "windowWidth"
-        value: window.width
+        value: window.width / UiScale.zoom
+    }
+
+    // Whole-UI zoom -- see UiScale.zoom, zoomRoot and the overlay
+    // Binding below, and ZoomWheelFilter.cpp for Ctrl+wheel.
+    Binding {
+        target: UiScale
+        property: "zoom"
+        value: appSettings.uiZoom
+    }
+    Binding {
+        target: UiScale
+        property: "devicePixelRatio"
+        value: window.Screen.devicePixelRatio
+    }
+
+    // Popups/menus/dialogs live in the window's overlay layer, outside
+    // zoomRoot, so it gets the same logical-size-then-scale treatment.
+    Binding {
+        target: window.Overlay.overlay
+        property: "width"
+        value: window.width / UiScale.zoom
+    }
+    Binding {
+        target: window.Overlay.overlay
+        property: "height"
+        value: window.height / UiScale.zoom
+    }
+    Binding {
+        target: window.Overlay.overlay
+        property: "transformOrigin"
+        value: Item.TopLeft
+    }
+    Binding {
+        target: window.Overlay.overlay
+        property: "scale"
+        value: UiScale.zoom
+    }
+
+    Shortcut {
+        sequences: [StandardKey.ZoomIn, "Ctrl+="]
+        onActivated: appSettings.stepUiZoom(1)
+    }
+    Shortcut {
+        sequences: [StandardKey.ZoomOut]
+        onActivated: appSettings.stepUiZoom(-1)
+    }
+    Shortcut {
+        sequence: "Ctrl+0"
+        onActivated: appSettings.stepUiZoom(0)
     }
 
     // A network change (see Household::onNetworkChanged) destroys every
@@ -204,7 +277,12 @@ ApplicationWindow {
         // whichever card started the drag.
         Item {
             id: dragOverlayLayer
-            anchors.fill: parent
+            // Zoomed like zoomRoot, so the ghost matches the card it was
+            // lifted from.
+            width: parent.width / UiScale.zoom
+            height: parent.height / UiScale.zoom
+            scale: UiScale.zoom
+            transformOrigin: Item.TopLeft
             z: 9999
 
             // Shared by every ZoneGroupCard (via ZonesPanel/ZoneGroupList)
@@ -233,266 +311,280 @@ ApplicationWindow {
                 shadowVerticalOffset: 3
             }
 
-            ColumnLayout {
-                anchors.fill: parent
-                spacing: 0
+            // The whole-UI zoom (UiScale.zoom): content is laid out at the
+            // background's size divided by the zoom, then drawn scaled back
+            // up to fill it. Everything inside lays out against that
+            // smaller logical size -- that's what reflows the columns.
+            // background itself (shadow, rounded corners), the resize
+            // border and the menu dim stay at real window pixels.
+            Item {
+                id: zoomRoot
+                width: parent.width / UiScale.zoom
+                height: parent.height / UiScale.zoom
+                scale: UiScale.zoom
+                transformOrigin: Item.TopLeft
 
-                TitleBar {
-                    id: titleBar
-                    Layout.fillWidth: true
-                    appWindow: window
-                    // In the 3-column layout, center over Now Playing. Once
-                    // Zones folds away for the compact 2-column layout, use
-                    // the window midpoint instead.
-                    // Keep ancestor position changes explicit here:
-                    // mapToItem() returns the right coordinate, but the
-                    // binding does not reliably re-run when the capped
-                    // content row is re-centered in a very wide window.
-                    centerX: !zonesColumn.visible
-                             ? width / 2
-                             : contentRow.x - titleBar.x
-                               + nowPlayingColumn.x + nowPlayingColumn.width / 2
-                }
+                ColumnLayout {
+                    anchors.fill: parent
+                    spacing: 0
 
-                RowLayout {
-                    id: contentRow
-                    // Keep the inter-column gaps fixed. Browse snaps to
-                    // fixed tile-column widths, so the row itself must cap
-                    // to the actual visible column sum; otherwise leftover
-                    // width can sit inside the RowLayout and read as a
-                    // growing gap between Now Playing and Browse.
-                    Layout.fillWidth: true
-                    Layout.maximumWidth: resolvedContentWidth
-                    Layout.alignment: Qt.AlignHCenter
-                    Layout.fillHeight: true
-                    Layout.margins: 20
-                    spacing: 20
-                    readonly property int outerMargins: 40
-                    readonly property int zonesPreferredWidth: Math.round(280 * UiScale.factor)
-                    readonly property int visibleGapWidth: zonesColumn.visible ? spacing * 2 : spacing
-                    readonly property int compactBrowsePreferredWidth:
-                        background.width - outerMargins - spacing - nowPlaying.minimumCompactWidth
-                        >= BrowseGrid.outerWidthFor(4)
-                            ? BrowseGrid.outerWidthFor(4)
-                            : BrowseGrid.minimumColumnWidth
-                    readonly property int browsePreferredWidth:
-                        zonesColumn.visible ? BrowseGrid.idealWidth : compactBrowsePreferredWidth
-                    readonly property int availableNowPlayingWidth:
-                        background.width - outerMargins - visibleGapWidth
-                        - (zonesColumn.visible ? zonesPreferredWidth : 0)
-                        - browsePreferredWidth
-                    readonly property int nowPlayingPreferredWidth:
-                        Math.min(window.nowPlayingMaxWidth,
-                                 Math.max(nowPlaying.minimumCompactWidth, availableNowPlayingWidth))
-                    readonly property int resolvedContentWidth:
-                        (zonesColumn.visible ? zonesPreferredWidth + spacing : 0)
-                        + nowPlayingPreferredWidth + spacing + browsePreferredWidth
-                    readonly property int wideLayoutRequiredWidth:
-                        zonesPreferredWidth + nowPlaying.minimumCompactWidth + BrowseGrid.minimumColumnWidth
-                        + 40 // two inter-column gaps while Zones is visible
-                        + outerMargins
-
-                    // Plain Item (not a Layout type) so Layout.preferredWidth actually
-                    // sticks -- a ColumnLayout used directly as the RowLayout-managed,
-                    // width-constrained item doesn't reliably hold that width.
-                    Item {
-                        id: zonesColumn
-                        Layout.preferredWidth: Math.round(280 * UiScale.factor)
-                        Layout.fillHeight: true
-                        clip: true
-                        // Hide as soon as the full three-column layout no
-                        // longer fits inside the window's real content width.
-                        // Checking only UiScale.factor let the wide layout
-                        // persist a little too long, so Browse got clipped on
-                        // the right and lost its gutter before compact mode
-                        // took over.
-                        visible: background.width >= parent.wideLayoutRequiredWidth
-                        onVisibleChanged: {
-                            if (visible)
-                                window.compactZonesExpanded = false
-                        }
-
-                        ZonesPanel {
-                            id: zonesPanel
-                            anchors.fill: parent
-                            dragGhost: sharedDragGhost
-                            selectedZone: window.selectedZone
-                            onZoneSelected: (zone) => window.chooseZone(zone)
-                        }
+                    TitleBar {
+                        id: titleBar
+                        Layout.fillWidth: true
+                        appWindow: window
+                        // In the 3-column layout, center over Now Playing. Once
+                        // Zones folds away for the compact 2-column layout, use
+                        // the window midpoint instead.
+                        // Keep ancestor position changes explicit here:
+                        // mapToItem() returns the right coordinate, but the
+                        // binding does not reliably re-run when the capped
+                        // content row is re-centered in a very wide window.
+                        centerX: !zonesColumn.visible
+                                 ? width / 2
+                                 : contentRow.x - titleBar.x
+                                   + nowPlayingColumn.x + nowPlayingColumn.width / 2
                     }
 
-                    // Same Item-not-Layout pattern as zonesColumn above.
-                    Item {
-                        id: nowPlayingColumn
-                        Layout.preferredWidth: contentRow.nowPlayingPreferredWidth
+                    RowLayout {
+                        id: contentRow
+                        // Keep the inter-column gaps fixed. Browse snaps to
+                        // fixed tile-column widths, so the row itself must cap
+                        // to the actual visible column sum; otherwise leftover
+                        // width can sit inside the RowLayout and read as a
+                        // growing gap between Now Playing and Browse.
+                        Layout.fillWidth: true
+                        Layout.maximumWidth: resolvedContentWidth
+                        Layout.alignment: Qt.AlignHCenter
                         Layout.fillHeight: true
-                        // Protects NowPlayingCompact's transport controls
-                        // from shrinking past nowPlaying.compactSizeFloor
-                        // -- see NowPlayingPanel.qml's minimumCompactWidth.
-                        // zonesColumn absorbs the squeeze instead once
-                        // this floor is reached.
-                        Layout.minimumWidth: nowPlaying.minimumCompactWidth
-                        // See window.nowPlayingMaxWidth's own comment.
-                        Layout.maximumWidth: window.nowPlayingMaxWidth
+                        Layout.margins: 20
+                        spacing: 20
+                        readonly property int outerMargins: 40
+                        readonly property int zonesPreferredWidth: Math.round(280 * UiScale.factor)
+                        readonly property int visibleGapWidth: zonesColumn.visible ? spacing * 2 : spacing
+                        readonly property int compactBrowsePreferredWidth:
+                            zoomRoot.width - outerMargins - spacing - nowPlaying.minimumCompactWidth
+                            >= BrowseGrid.outerWidthFor(4)
+                                ? BrowseGrid.outerWidthFor(4)
+                                : BrowseGrid.minimumColumnWidth
+                        readonly property int browsePreferredWidth:
+                            zonesColumn.visible ? BrowseGrid.idealWidth : compactBrowsePreferredWidth
+                        readonly property int availableNowPlayingWidth:
+                            zoomRoot.width - outerMargins - visibleGapWidth
+                            - (zonesColumn.visible ? zonesPreferredWidth : 0)
+                            - browsePreferredWidth
+                        readonly property int nowPlayingPreferredWidth:
+                            Math.min(window.nowPlayingMaxWidth,
+                                     Math.max(nowPlaying.minimumCompactWidth, availableNowPlayingWidth))
+                        readonly property int resolvedContentWidth:
+                            (zonesColumn.visible ? zonesPreferredWidth + spacing : 0)
+                            + nowPlayingPreferredWidth + spacing + browsePreferredWidth
+                        readonly property int wideLayoutRequiredWidth:
+                            zonesPreferredWidth + nowPlaying.minimumCompactWidth + BrowseGrid.minimumColumnWidth
+                            + 40 // two inter-column gaps while Zones is visible
+                            + outerMargins
 
-                        ColumnLayout {
-                            anchors.fill: parent
-                            spacing: 20
-
-                            // Sized to its own content, not fillHeight -- a ColumnLayout
-                            // much taller than its content, with no child marked
-                            // fillHeight, still spreads the surplus across children and
-                            // centers each one in its (inflated) cell rather than
-                            // packing at the top. "Up Next" is the one that should
-                            // reasonably grow (it'll hold a variable-length list).
-                            Panel {
-                                Layout.fillWidth: true
-                                // NowPlayingPanel.qml's own preferredHeight,
-                                // not a flat constant -- its narrow-panel
-                                // layout (NowPlayingCompact.qml) needs more
-                                // vertical room than the normal 280px to
-                                // show its transport controls without
-                                // clipping them, unlike the side-by-side
-                                // NowPlayingWide.qml arrangement that 280px
-                                // was originally sized around.
-                                Layout.preferredHeight: nowPlaying.preferredHeight
-                                color: nowPlaying.panelBackgroundColor
-
-                                NowPlayingPanel {
-                                    id: nowPlaying
-                                    anchors.fill: parent
-                                    zone: window.selectedZone
-                                }
+                        // Plain Item (not a Layout type) so Layout.preferredWidth actually
+                        // sticks -- a ColumnLayout used directly as the RowLayout-managed,
+                        // width-constrained item doesn't reliably hold that width.
+                        Item {
+                            id: zonesColumn
+                            Layout.preferredWidth: Math.round(280 * UiScale.factor)
+                            Layout.fillHeight: true
+                            clip: true
+                            // Hide as soon as the full three-column layout no
+                            // longer fits inside the window's real content width.
+                            // Checking only UiScale.factor let the wide layout
+                            // persist a little too long, so Browse got clipped on
+                            // the right and lost its gutter before compact mode
+                            // took over.
+                            visible: zoomRoot.width >= parent.wideLayoutRequiredWidth
+                            onVisibleChanged: {
+                                if (visible)
+                                    window.compactZonesExpanded = false
                             }
 
-                            // Stands in for zonesColumn's full list once
-                            // that's hidden (see its own visible binding)
-                            // -- just enough to see/change which zone
-                            // Now Playing and Queue below refer to,
-                            // without needing the room back that a full
-                            // list display would take.
-                            ZoneGroupCompact {
-                                id: zoneCompact
-                                Layout.fillWidth: true
-                                Layout.fillHeight: window.compactZonesExpanded
-                                Layout.preferredHeight: window.compactZonesExpanded
-                                    ? Math.max(180, nowPlayingColumn.height
-                                                - nowPlaying.preferredHeight
-                                                - compactQueuePanel.Layout.preferredHeight
-                                                - 40)
-                                    : implicitHeight
-                                visible: !zonesColumn.visible
-                                expanded: window.compactZonesExpanded
+                            ZonesPanel {
+                                id: zonesPanel
+                                anchors.fill: parent
                                 dragGhost: sharedDragGhost
                                 selectedZone: window.selectedZone
-                                onZoneSelected: (zone) => {
-                                    window.chooseZone(zone)
-                                    window.compactZonesExpanded = false
-                                }
-                                onExpandRequested: window.compactZonesExpanded = !window.compactZonesExpanded
-
-                                Behavior on Layout.preferredHeight {
-                                    NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
-                                }
+                                onZoneSelected: (zone) => window.chooseZone(zone)
                             }
+                        }
 
-                            Panel {
-                                id: queuePanel
-                                Layout.fillWidth: true
-                                Layout.fillHeight: !window.compactZonesExpanded
-                                Layout.minimumHeight: 140
-                                visible: !window.compactZonesExpanded
+                        // Same Item-not-Layout pattern as zonesColumn above.
+                        Item {
+                            id: nowPlayingColumn
+                            Layout.preferredWidth: contentRow.nowPlayingPreferredWidth
+                            Layout.fillHeight: true
+                            // Protects NowPlayingCompact's transport controls
+                            // from shrinking past nowPlaying.compactSizeFloor
+                            // -- see NowPlayingPanel.qml's minimumCompactWidth.
+                            // zonesColumn absorbs the squeeze instead once
+                            // this floor is reached.
+                            Layout.minimumWidth: nowPlaying.minimumCompactWidth
+                            // See window.nowPlayingMaxWidth's own comment.
+                            Layout.maximumWidth: window.nowPlayingMaxWidth
 
-                                QueuePanel {
-                                    anchors.fill: parent
-                                    queue: queueModel
+                            ColumnLayout {
+                                anchors.fill: parent
+                                spacing: 20
+
+                                // Sized to its own content, not fillHeight -- a ColumnLayout
+                                // much taller than its content, with no child marked
+                                // fillHeight, still spreads the surplus across children and
+                                // centers each one in its (inflated) cell rather than
+                                // packing at the top. "Up Next" is the one that should
+                                // reasonably grow (it'll hold a variable-length list).
+                                Panel {
+                                    Layout.fillWidth: true
+                                    // NowPlayingPanel.qml's own preferredHeight,
+                                    // not a flat constant -- its narrow-panel
+                                    // layout (NowPlayingCompact.qml) needs more
+                                    // vertical room than the normal 280px to
+                                    // show its transport controls without
+                                    // clipping them, unlike the side-by-side
+                                    // NowPlayingWide.qml arrangement that 280px
+                                    // was originally sized around.
+                                    Layout.preferredHeight: nowPlaying.preferredHeight
+                                    color: nowPlaying.panelBackgroundColor
+
+                                    NowPlayingPanel {
+                                        id: nowPlaying
+                                        anchors.fill: parent
+                                        zone: window.selectedZone
+                                    }
                                 }
-                            }
 
-                            Panel {
-                                id: compactQueuePanel
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: 44
-                                visible: window.compactZonesExpanded
-                                radius: height / 2
+                                // Stands in for zonesColumn's full list once
+                                // that's hidden (see its own visible binding)
+                                // -- just enough to see/change which zone
+                                // Now Playing and Queue below refer to,
+                                // without needing the room back that a full
+                                // list display would take.
+                                ZoneGroupCompact {
+                                    id: zoneCompact
+                                    Layout.fillWidth: true
+                                    Layout.fillHeight: window.compactZonesExpanded
+                                    Layout.preferredHeight: window.compactZonesExpanded
+                                        ? Math.max(180, nowPlayingColumn.height
+                                                    - nowPlaying.preferredHeight
+                                                    - compactQueuePanel.Layout.preferredHeight
+                                                    - 40)
+                                        : implicitHeight
+                                    visible: !zonesColumn.visible
+                                    expanded: window.compactZonesExpanded
+                                    dragGhost: sharedDragGhost
+                                    selectedZone: window.selectedZone
+                                    onZoneSelected: (zone) => {
+                                        window.chooseZone(zone)
+                                        window.compactZonesExpanded = false
+                                    }
+                                    onExpandRequested: window.compactZonesExpanded = !window.compactZonesExpanded
 
-                                QueueCompact {
-                                    anchors.fill: parent
-                                    onExpandRequested: window.compactZonesExpanded = false
+                                    Behavior on Layout.preferredHeight {
+                                        NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
+                                    }
+                                }
+
+                                Panel {
+                                    id: queuePanel
+                                    Layout.fillWidth: true
+                                    Layout.fillHeight: !window.compactZonesExpanded
+                                    Layout.minimumHeight: 140
+                                    visible: !window.compactZonesExpanded
+
+                                    QueuePanel {
+                                        anchors.fill: parent
+                                        queue: queueModel
+                                    }
+                                }
+
+                                Panel {
+                                    id: compactQueuePanel
+                                    Layout.fillWidth: true
+                                    Layout.preferredHeight: 44
+                                    visible: window.compactZonesExpanded
+                                    radius: height / 2
+
+                                    QueueCompact {
+                                        anchors.fill: parent
+                                        onExpandRequested: window.compactZonesExpanded = false
+                                    }
                                 }
                             }
                         }
-                    }
 
-                    // Same Item-not-Layout pattern as zonesColumn above.
-                    // Unlike zonesColumn (which only ever shrinks from its
-                    // 280 baseline), this can also grow past its own 320
-                    // baseline in a wide window -- see BrowseGrid.qml for
-                    // why a tile grid benefits from that where a room list
-                    // doesn't.
-                    Item {
-                        id: browseColumn
-                        Layout.preferredWidth: contentRow.browsePreferredWidth
-                        Layout.minimumWidth: BrowseGrid.minimumColumnWidth
-                        Layout.maximumWidth: contentRow.browsePreferredWidth
-                        Layout.fillHeight: true
+                        // Same Item-not-Layout pattern as zonesColumn above.
+                        // Unlike zonesColumn (which only ever shrinks from its
+                        // 280 baseline), this can also grow past its own 320
+                        // baseline in a wide window -- see BrowseGrid.qml for
+                        // why a tile grid benefits from that where a room list
+                        // doesn't.
+                        Item {
+                            id: browseColumn
+                            Layout.preferredWidth: contentRow.browsePreferredWidth
+                            Layout.minimumWidth: BrowseGrid.minimumColumnWidth
+                            Layout.maximumWidth: contentRow.browsePreferredWidth
+                            Layout.fillHeight: true
 
-                        ColumnLayout {
-                            anchors.fill: parent
-                            spacing: 12
+                            ColumnLayout {
+                                anchors.fill: parent
+                                spacing: 12
 
-                            Panel {
-                                Layout.fillWidth: true
-                                Layout.fillHeight: true
+                                Panel {
+                                    Layout.fillWidth: true
+                                    Layout.fillHeight: true
 
-                                // Each page owns its own header (title +
-                                // back button + search icon, see
-                                // BrowseStack.qml/BrowseListPage.qml) so the
-                                // whole header slides in/out with the page
-                                // beneath it, rather than staying fixed
-                                // above a separately-animated list.
-                                BrowseStack {
-                                    id: browseStack
-                                    anchors.fill: parent
-                                    anchors.topMargin: 20
-                                    anchors.bottomMargin: 20
-                                    anchors.leftMargin: 15
-                                    anchors.rightMargin: 15
-                                    zone: window.selectedZone
-                                }
-                            }
-
-                            // Reclaims, below the panel, exactly the height
-                            // the Zones panel's own header row (pause/
-                            // settings icons) takes up above its list --
-                            // same icon row height, same spacing before/
-                            // after -- so the settings icon here sits
-                            // "under" the Browse panel rather than
-                            // overlapping its content.
-                            Item {
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: zonesPanel.headerHeight
-
-                                IconButton {
-                                    id: browseSettingsButton
-                                    anchors.right: parent.right
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    iconSource: Theme.icon("settings")
-                                    onPressed: browseSettingsMenu.open()
+                                    // Each page owns its own header (title +
+                                    // back button + search icon, see
+                                    // BrowseStack.qml/BrowseListPage.qml) so the
+                                    // whole header slides in/out with the page
+                                    // beneath it, rather than staying fixed
+                                    // above a separately-animated list.
+                                    BrowseStack {
+                                        id: browseStack
+                                        anchors.fill: parent
+                                        anchors.topMargin: 20
+                                        anchors.bottomMargin: 20
+                                        anchors.leftMargin: 15
+                                        anchors.rightMargin: 15
+                                        zone: window.selectedZone
+                                    }
                                 }
 
-                                // Opens upward (not downward, like the
-                                // Zones one) -- this button sits right at
-                                // the bottom of the window, so a
-                                // downward-opening menu would run off the
-                                // bottom edge. Still right-aligned to the
-                                // button for the same clipping reason.
-                                ActionMenu {
-                                    id: browseSettingsMenu
-                                    parent: browseSettingsButton
-                                    x: browseSettingsButton.width - width
-                                    y: -height - 6
-                                    items: [qsTr("Add new service")]
+                                // Reclaims, below the panel, exactly the height
+                                // the Zones panel's own header row (pause/
+                                // settings icons) takes up above its list --
+                                // same icon row height, same spacing before/
+                                // after -- so the settings icon here sits
+                                // "under" the Browse panel rather than
+                                // overlapping its content.
+                                Item {
+                                    Layout.fillWidth: true
+                                    Layout.preferredHeight: zonesPanel.headerHeight
+
+                                    IconButton {
+                                        id: browseSettingsButton
+                                        anchors.right: parent.right
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        iconSource: Theme.icon("settings")
+                                        onPressed: browseSettingsMenu.open()
+                                    }
+
+                                    // Opens upward (not downward, like the
+                                    // Zones one) -- this button sits right at
+                                    // the bottom of the window, so a
+                                    // downward-opening menu would run off the
+                                    // bottom edge. Still right-aligned to the
+                                    // button for the same clipping reason.
+                                    ActionMenu {
+                                        id: browseSettingsMenu
+                                        parent: browseSettingsButton
+                                        x: browseSettingsButton.width - width
+                                        y: -height - 6
+                                        items: [qsTr("Add new service")]
+                                    }
                                 }
                             }
                         }

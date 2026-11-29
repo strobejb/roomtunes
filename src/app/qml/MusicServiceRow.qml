@@ -94,6 +94,7 @@ Item {
                 radius: root.circularIcon ? width / 2 : 6
                 antialiasing: true
                 layer.enabled: true
+                layer.textureSize: UiScale.layerSize(width, height)
                 layer.samples: 4
                 color: Theme.placeholderBackground
                 visible: iconImage.status !== RoundedImage.Ready
@@ -128,11 +129,10 @@ Item {
                 Behavior on opacity { NumberAnimation { duration: 120 } }
             }
 
-            Image {
+            SvgIcon {
                 anchors.centerIn: parent
                 source: "../resources/icons/play_light.svg"
-                sourceSize.width: 16
-                sourceSize.height: 16
+                size: 16
                 visible: root.showPlayOverlay && mouseArea.containsMouse
             }
         }
@@ -160,11 +160,10 @@ Item {
 
         // Rightmost -- the chevron (a folder's "browse into this" cue)
         // sits to its right above, in normal RowLayout child order.
-        Image {
+        SvgIcon {
             visible: root.showChevron
             source: Theme.icon("chevron_right")
-            sourceSize.width: 20
-            sourceSize.height: 20
+            size: 20
             opacity: 0.5
         }
     }

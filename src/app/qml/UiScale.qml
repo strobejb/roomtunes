@@ -30,4 +30,28 @@ QtObject {
     // headline text and the Zones column never shrink past clearly
     // readable/usable.
     readonly property real factor: Math.max(minFactor, Math.min(1.0, windowWidth / 1100))
+
+    // Whole-UI zoom (Ctrl+wheel, Ctrl+=/-/0), bound by Main.qml to
+    // appSettings.uiZoom. Unlike factor above, this isn't read per item:
+    // Main.qml lays its content out at window size / zoom and then draws
+    // it scaled back up by zoom, so text, art, buttons, spacing and the
+    // Browse grid's column count all follow from that one transform.
+    property real zoom: 1.0
+
+    // Main.qml binds this to the window's device pixel ratio.
+    property real devicePixelRatio: 1.0
+
+    // For every `layer.enabled: true` item: an offscreen layer is
+    // rendered at the item's own unscaled size, so under zoom it would be
+    // stretched and look soft. Usage, one line per layer:
+    //     layer.textureSize: UiScale.layerSize(width, height)
+    // An explicit textureSize does NOT get the device pixel ratio applied
+    // (the default one does), hence multiplying it in here. At 100% this
+    // returns an empty size, which leaves Qt's own default in charge.
+    function layerSize(w, h) {
+        if (zoom === 1.0)
+            return Qt.size(0, 0)
+        const s = zoom * devicePixelRatio
+        return Qt.size(Math.ceil(w * s), Math.ceil(h * s))
+    }
 }

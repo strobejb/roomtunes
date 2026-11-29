@@ -75,12 +75,11 @@ Item {
         color: button.enabled ? button.contrastColor : button.disabledColor
     }
 
-    Image {
+    SvgIcon {
         anchors.centerIn: parent
         visible: !!button.iconSource.toString()
         source: button.iconSource
-        sourceSize.width: button.iconSize
-        sourceSize.height: button.iconSize
+        size: button.iconSize
         smooth: true
         // The SVG's own fill is baked in (caller picks the light/dark
         // asset variant); dim it for disabled via opacity instead of

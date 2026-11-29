@@ -296,11 +296,10 @@ Item {
                                    : (dragHandleMouseArea.containsMouse ? Theme.buttonHover : "transparent")
                         }
 
-                        Image {
+                        SvgIcon {
                             anchors.centerIn: parent
                             source: Theme.icon("drag_handle")
-                            sourceSize.width: 16
-                            sourceSize.height: 16
+                            size: 16
                             smooth: true
                             opacity: dragHandleMouseArea.containsMouse || dragHandleMouseArea.pressed ? 1.0 : 0.65
                         }
@@ -341,6 +340,7 @@ Item {
                             radius: 6
                             antialiasing: true
                             layer.enabled: true
+                            layer.textureSize: UiScale.layerSize(width, height)
                             layer.samples: 4
                             color: Theme.placeholderBackground
                             visible: artImage.status !== RoundedImage.Ready
@@ -379,11 +379,10 @@ Item {
                             Behavior on opacity { NumberAnimation { duration: 120 } }
                         }
 
-                        Image {
+                        SvgIcon {
                             anchors.centerIn: parent
                             source: "../resources/icons/play_light.svg"
-                            sourceSize.width: 16
-                            sourceSize.height: 16
+                            size: 16
                             visible: rowItem.rowHoverActive
                         }
                     }

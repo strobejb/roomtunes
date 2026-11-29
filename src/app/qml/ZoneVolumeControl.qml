@@ -98,13 +98,12 @@ Item {
         anchors.bottom: parent.bottom
         width: root.iconSize
 
-        Image {
+        SvgIcon {
             anchors.centerIn: parent
             source: root.backgroundIsLight
                 ? "../resources/icons/" + root.volumeIconName + ".svg"
                 : "../resources/icons/" + root.volumeIconName + "_light.svg"
-            sourceSize.width: 18
-            sourceSize.height: 18
+            size: 18
             smooth: true
             opacity: root.stateKnown ? 1.0 : 0.45
         }
