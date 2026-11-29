@@ -62,12 +62,14 @@ Item {
     // blend of panelBackgroundColor itself, not a translucent overlay, so
     // it still reads as "the background, subtly highlighted" rather than a
     // generic grey wash regardless of what color the background actually is.
-    readonly property color controlHoverColor: backgroundIsLight
+    // (Theme.hoverOn/pressedOn: unless the palette sets its own solid
+    // accent hover color.)
+    readonly property color controlHoverColor: Theme.hoverOn(backgroundIsLight
         ? blendToward(panelBackgroundColor, Qt.rgba(0, 0, 0, 1), 0.12)
-        : blendToward(panelBackgroundColor, Qt.rgba(1, 1, 1, 1), 0.18)
-    readonly property color controlPressedColor: backgroundIsLight
+        : blendToward(panelBackgroundColor, Qt.rgba(1, 1, 1, 1), 0.18))
+    readonly property color controlPressedColor: Theme.pressedOn(backgroundIsLight
         ? blendToward(panelBackgroundColor, Qt.rgba(0, 0, 0, 1), 0.22)
-        : blendToward(panelBackgroundColor, Qt.rgba(1, 1, 1, 1), 0.30)
+        : blendToward(panelBackgroundColor, Qt.rgba(1, 1, 1, 1), 0.30))
 
     // Horizontal space NowPlayingWide.qml's title/scrub column reserves on
     // its right so its own truncation point never moves once the volume

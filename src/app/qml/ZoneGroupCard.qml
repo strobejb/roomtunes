@@ -545,9 +545,9 @@ Rectangle {
                             x: (cardSettingsButton.width - width) / 2
                             anchors.verticalCenter: parent.verticalCenter
                             color: cardSettingsMouseArea.pressed
-                                   ? Qt.rgba(card.contrastColor.r, card.contrastColor.g, card.contrastColor.b, 0.18)
+                                   ? Theme.pressedOn(Qt.rgba(card.contrastColor.r, card.contrastColor.g, card.contrastColor.b, 0.18))
                                    : (cardSettingsMouseArea.containsMouse
-                                      ? Qt.rgba(card.contrastColor.r, card.contrastColor.g, card.contrastColor.b, 0.10)
+                                      ? Theme.hoverOn(Qt.rgba(card.contrastColor.r, card.contrastColor.g, card.contrastColor.b, 0.10))
                                       : "transparent")
                         }
 

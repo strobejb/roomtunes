@@ -26,8 +26,8 @@ Item {
     // Playing's own fixed-background context. Same 0.10/0.18 alphas as
     // that card's other icon buttons (volume/settings/unlink), for a
     // consistent hover/press feel across all of them.
-    readonly property color hoverColor: Qt.rgba(contrastColor.r, contrastColor.g, contrastColor.b, 0.10)
-    readonly property color pressedColor: Qt.rgba(contrastColor.r, contrastColor.g, contrastColor.b, 0.18)
+    readonly property color hoverColor: Theme.hoverOn(Qt.rgba(contrastColor.r, contrastColor.g, contrastColor.b, 0.10))
+    readonly property color pressedColor: Theme.pressedOn(Qt.rgba(contrastColor.r, contrastColor.g, contrastColor.b, 0.18))
 
     readonly property int displayVolume: slider.dragging
         ? Math.round(slider.dragRatio * 100)

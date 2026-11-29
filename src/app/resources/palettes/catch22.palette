@@ -1,12 +1,38 @@
 # Catch22, from the Ptyxis palette of the same name
 # (~/.local/share/org.gnome.Ptyxis/palettes/catch22.palette).
-# Dark only: RoomTunes uses it for the light style too.
+# [dark] is the original; [light] is the same palette inverted for
+# RoomTunes -- cream surfaces, the dark base's deep purple as text, and
+# the teal accents deepened (highlight) or lightened (hover) to suit.
 #
 # Seeds: window, base, text, highlight -- every other color is derived
 # from them. Any individual Theme role can also be set directly, in
 # kebab-case (see src/app/qml/Theme.qml for the full list).
 [palette]
 name=Catch22
+
+[light]
+window=#F3E9DF
+base=#FFF8F0
+text=#2C2632
+highlight=#1E9C83
+positive=#5F9630
+error=#C8378F
+text-tertiary=#8A7F94
+
+# Hover/press as solid cyan-teal, light enough for the dark icons and
+# text to sit on -- see [dark] below for the reasoning.
+hover=#A6DDE3
+pressed=#8ACFD7
+button-hover=#A6DDE3
+button-pressed=#8ACFD7
+button-emphasis-hover=#A6DDE3
+button-emphasis-pressed=#8ACFD7
+row-hover=#A6DDE3
+row-pressed=#8ACFD7
+tile-background=#A6DDE3
+tile-pressed=#8ACFD7
+accent-hover=#A6DDE3
+accent-pressed=#8ACFD7
 
 [dark]
 window=#241F29
@@ -16,3 +42,20 @@ highlight=#74DFC4
 positive=#AFD686
 error=#EB64B9
 text-tertiary=#91889B
+
+# Hover/press as a solid cyan-teal instead of a lighter shade of the
+# base -- deeper than the #74DFC4 highlight so light icons and text stay
+# readable on it. accent-hover/-pressed extend it to the album-art-colored
+# panels (zone cards, Now Playing), which otherwise derive their own.
+hover=#3D8797
+pressed=#4A9DAF
+button-hover=#3D8797
+button-pressed=#4A9DAF
+button-emphasis-hover=#3D8797
+button-emphasis-pressed=#4A9DAF
+row-hover=#3D8797
+row-pressed=#4A9DAF
+tile-background=#3D8797
+tile-pressed=#4A9DAF
+accent-hover=#3D8797
+accent-pressed=#4A9DAF

@@ -38,9 +38,9 @@ Item {
             1.0)
     }
 
-    readonly property color hoverColor: backgroundIsLight
+    readonly property color hoverColor: Theme.hoverOn(backgroundIsLight
         ? blendToward(panelBackground, Qt.rgba(0, 0, 0, 1), 0.08)
-        : blendToward(panelBackground, Qt.rgba(1, 1, 1, 1), 0.12)
+        : blendToward(panelBackground, Qt.rgba(1, 1, 1, 1), 0.12))
 
     Rectangle {
         id: panel
@@ -122,8 +122,8 @@ Item {
                             ? "../resources/icons/settings.svg"
                             : "../resources/icons/settings_light.svg"
                 idleColor: "transparent"
-                hoverColor: root.backgroundIsLight ? Theme.onLightHover : Theme.onDarkHover
-                pressedColor: root.backgroundIsLight ? Theme.onLightPressed : Theme.onDarkPressed
+                hoverColor: Theme.hoverOn(root.backgroundIsLight ? Theme.onLightHover : Theme.onDarkHover)
+                pressedColor: Theme.pressedOn(root.backgroundIsLight ? Theme.onLightPressed : Theme.onDarkPressed)
                 onPressed: zonesSettingsMenu.open()
             }
         }

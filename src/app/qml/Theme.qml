@@ -252,7 +252,15 @@ QtObject {
         onDarkHover:           "#FFFFFF33",
         onDarkPressed:         "#FFFFFF55",
         veilOnLight:           Qt.rgba(1, 1, 1, 0.22),
-        veilOnDark:            Qt.rgba(0, 0, 0, 0.22)
+        veilOnDark:            Qt.rgba(0, 0, 0, 0.22),
+
+        // Optional solid hover/press for controls on album-art-colored
+        // backgrounds (zone cards, Now Playing, compact zone picker). Off
+        // ("transparent") by default -- those then derive a shade of their
+        // own background, see hoverOn()/pressedOn() below. A palette opts
+        // in by setting accent-hover / accent-pressed.
+        accentHover:           "transparent",
+        accentPressed:         "transparent"
     })
 
     readonly property var darkPalette: ({
@@ -329,7 +337,15 @@ QtObject {
         onDarkHover:           "#FFFFFF33",
         onDarkPressed:         "#FFFFFF55",
         veilOnLight:           Qt.rgba(1, 1, 1, 0.22),
-        veilOnDark:            Qt.rgba(0, 0, 0, 0.22)
+        veilOnDark:            Qt.rgba(0, 0, 0, 0.22),
+
+        // Optional solid hover/press for controls on album-art-colored
+        // backgrounds (zone cards, Now Playing, compact zone picker). Off
+        // ("transparent") by default -- those then derive a shade of their
+        // own background, see hoverOn()/pressedOn() below. A palette opts
+        // in by setting accent-hover / accent-pressed.
+        accentHover:           "transparent",
+        accentPressed:         "transparent"
     })
 
     // Monochrome UI icon that sits on a plain themed surface (not on an
@@ -436,4 +452,17 @@ QtObject {
     readonly property color onDarkPressed: palette.onDarkPressed
     readonly property color veilOnLight: palette.veilOnLight
     readonly property color veilOnDark: palette.veilOnDark
+
+    readonly property color accentHover: palette.accentHover
+    readonly property color accentPressed: palette.accentPressed
+
+    // Hover/press color for a control on an album-art-colored background:
+    // the palette's accentHover/accentPressed if it sets one, otherwise
+    // the caller's own derived shade.
+    function hoverOn(fallback) {
+        return accentHover.a > 0 ? accentHover : fallback
+    }
+    function pressedOn(fallback) {
+        return accentPressed.a > 0 ? accentPressed : fallback
+    }
 }

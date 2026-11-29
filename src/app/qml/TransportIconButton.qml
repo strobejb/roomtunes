@@ -24,8 +24,8 @@ Item {
     // needs to read against a colored background instead -- see
     // NowPlayingPanel.qml's controlHoverColor/controlPressedColor -- pass
     // an already-blended opaque color here instead.
-    property color hoverColor: Qt.rgba(contrastColor.r, contrastColor.g, contrastColor.b, 0.10)
-    property color pressedColor: Qt.rgba(contrastColor.r, contrastColor.g, contrastColor.b, 0.22)
+    property color hoverColor: Theme.hoverOn(Qt.rgba(contrastColor.r, contrastColor.g, contrastColor.b, 0.10))
+    property color pressedColor: Theme.pressedOn(Qt.rgba(contrastColor.r, contrastColor.g, contrastColor.b, 0.22))
     property bool checked: false
     property color checkedColor: contrastColor
     property color checkedHoverColor: checkedColor
