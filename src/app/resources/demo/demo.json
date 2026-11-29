@@ -1,0 +1,54 @@
+{
+    "//": [
+        "RoomTunes demo scenario -- run with: roomtunes --demo [this-file.json]",
+        "Rooms are fake; queues, favourites and music services come from your real Sonos household.",
+        "Per room: name, model (e.g. Arc for a TV source), group (room name of the group's leader),",
+        "state (playing / paused / stopped), volume, muted, playMode (NORMAL, SHUFFLE, REPEAT_ALL, ...),",
+        "crossfade, and a source -- playlist (a Sonos playlist title) or favourite (a Sonos favourite title:",
+        "a playlist/album favourite becomes the queue, a radio station plays with nowPlaying / nowPlayingArtist).",
+        "For a queue: track (1-based), position (seconds), duration (seconds; otherwise made up).",
+        "services: the music services to show, in order (a name also matches a longer title, e.g. TuneIn (New)).",
+        "selected: the room selected at startup. freezePosition: hold elapsed time still."
+    ],
+    "freezePosition": true,
+    "selected": "Living Room",
+    "services": ["Spotify", "TuneIn", "BBC Sounds", "Sonos Radio"],
+    "rooms": [
+        {
+            "name": "Living Room",
+            "model": "Arc",
+            "state": "playing",
+            "volume": 32,
+            "playlist": "RoomTunes Demo",
+            "track": 3,
+            "position": 83,
+            "duration": 227
+        },
+        {
+            "name": "Kitchen",
+            "group": "Living Room",
+            "volume": 24
+        },
+        {
+            "name": "Office",
+            "state": "paused",
+            "volume": 18,
+            "playlist": "RoomTunes Demo",
+            "track": 7,
+            "position": 140
+        },
+        {
+            "name": "Attic",
+            "state": "playing",
+            "volume": 15,
+            "favourite": "BBC Radio 6 Music",
+            "nowPlaying": "Heroes",
+            "nowPlayingArtist": "David Bowie"
+        },
+        {
+            "name": "Bedroom",
+            "volume": 10,
+            "muted": true
+        }
+    ]
+}
