@@ -76,14 +76,32 @@ class Household : public QObject
         return m_discovery.householdId();
     }
 
+    // The rooms shown in the UI: the discovered ones, or in demo mode the
+    // demo rooms in their place (see setDemoZones()).
     QList<ZonePlayer *> zones() const
     {
-        return m_discovery.zones();
+        return m_demoZones.isEmpty() ? m_discovery.zones() : m_demoZones;
     }
 
     ZonePlayer *zone(const QString &udn) const
     {
+        for (ZonePlayer *zone : m_demoZones)
+        {
+            if (zone->udn() == udn)
+                return zone;
+        }
         return m_discovery.zone(udn);
+    }
+
+    // Demo mode (see DemoMode): these rooms replace the discovered ones in
+    // zones(). Discovery itself carries on, so music services, browsing
+    // and favourites still come from the real household.
+    void setDemoZones(const QList<ZonePlayer *> &zones)
+    {
+        m_demoZones = zones;
+        for (ZonePlayer *zone : zones)
+            emit zoneReady(zone);
+        emit zoneListChanged();
     }
 
     ZonePlayer *zoneByRoomName(const QString &roomName) const
@@ -209,6 +227,8 @@ class Household : public QObject
     // arrives regardless of whether the household ID/topology zone are
     // known yet -- see decodeInstalledServicesWhenReady().
     QString m_pendingTpmsxRaw;
+
+    QList<ZonePlayer *> m_demoZones; // owned by DemoMode
 };
 
 } // namespace RoomTunes

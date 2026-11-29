@@ -149,6 +149,7 @@ qt_add_qml_module(RoomTunes
         resources/icons/window_restore_symbolic.svg
         resources/icons/window_restore_symbolic_light.svg
         resources/palettes/catch22.palette
+        resources/demo/demo.json
 )
 
 target_link_libraries(RoomTunes PRIVATE Qt6::Quick Qt6::QuickControls2 Qt6::Svg roomtunes_core)

@@ -2,9 +2,12 @@
 
 #include <algorithm>
 
+#include "../Logging.h"
 #include "../services/MusicService.h"
 #include "../settings/BrowseHistoryStore.h"
 #include "../zone/Household.h"
+
+#define QLOG_CATEGORY logDemo
 
 namespace RoomTunes
 {
@@ -36,6 +39,46 @@ MusicServiceListModel::MusicServiceListModel(Household *household, BrowseHistory
 {
     m_services = orderedServices();
     connect(household, &Household::musicServicesChanged, this, &MusicServiceListModel::rebuild);
+}
+
+void MusicServiceListModel::setServiceFilter(const QStringList &titles)
+{
+    m_serviceFilter      = titles;
+    m_filterMissesLogged = false;
+    rebuild();
+}
+
+QList<MusicService *> MusicServiceListModel::filteredServices(const QList<MusicService *> &services) const
+{
+    QList<MusicService *> filtered;
+    QStringList           missing;
+    for (const QString &title : m_serviceFilter)
+    {
+        // Exact title first, else the first that starts with it ("TuneIn"
+        // finds "TuneIn (New)").
+        auto match = std::find_if(services.begin(), services.end(), [&title](MusicService *service) {
+            return service->title().compare(title, Qt::CaseInsensitive) == 0;
+        });
+        if (match == services.end())
+            match = std::find_if(services.begin(), services.end(), [&title](MusicService *service) {
+                return service->title().startsWith(title, Qt::CaseInsensitive);
+            });
+        if (match != services.end())
+            filtered.append(*match);
+        else
+            missing.append(title);
+    }
+
+    if (!missing.isEmpty() && m_household->musicServicesReady() && !m_filterMissesLogged)
+    {
+        m_filterMissesLogged = true;
+        QStringList available;
+        for (MusicService *service : services)
+            available.append(service->title());
+        QWARN() << "demo services not on this household:" << missing.join(QStringLiteral(", "))
+                << "-- available:" << available.join(QStringLiteral(", "));
+    }
+    return filtered;
 }
 
 void MusicServiceListModel::rebuild()
@@ -115,6 +158,9 @@ QVariantList MusicServiceListModel::searchServiceItems() const
             ordered.append(service);
     }
 
+    if (!m_serviceFilter.isEmpty())
+        ordered = filteredServices(ordered);
+
     std::sort(ordered.begin(), ordered.end(), [this](MusicService *a, MusicService *b) {
         const qint64 aScore = browseHistoryScore(a);
         const qint64 bScore = browseHistoryScore(b);
@@ -139,6 +185,11 @@ QList<MusicService *> MusicServiceListModel::orderedServices() const
             continue;
         ordered.append(service);
     }
+
+    // A demo scenario's order is fixed, so captures don't depend on what
+    // was browsed recently.
+    if (!m_serviceFilter.isEmpty())
+        return filteredServices(ordered);
 
     std::sort(ordered.begin(), ordered.end(), [this](MusicService *a, MusicService *b) {
         const qint64 aScore = m_browseHistoryStore->score(a->serviceKey());

@@ -1,3 +1,5 @@
+#include <memory>
+
 #include <QGuiApplication>
 #include <QIcon>
 #include <QQmlApplicationEngine>
@@ -7,6 +9,7 @@
 #include <qqml.h>
 
 #include "Logging.h"
+#include "demo/DemoMode.h"
 #include "desktop/chrome/PlatformChrome.h"
 #include "desktop/chrome/WindowsChrome.h"
 #include "models/GroupedZoneModel.h"
@@ -57,6 +60,36 @@ int main(int argc, char *argv[])
     GroupedZoneModel      groupsModel(&household);
     MusicServiceListModel musicServiceModel(&household, &browseHistory);
     RecentlyPlayedModel   recentlyPlayedModel(&household);
+
+    // `--demo [scenario.json]`: fake rooms in a scripted state, for screen
+    // captures (see DemoMode). Rooms come from the scenario, music
+    // services and queue contents from the real household.
+    std::unique_ptr<DemoMode> demoMode;
+    const QStringList         args      = app.arguments();
+    const qsizetype           demoIndex = args.indexOf(QStringLiteral("--demo"));
+    if (demoIndex > 0)
+    {
+        const QString requested =
+            demoIndex + 1 < args.size() && !args.at(demoIndex + 1).startsWith(QLatin1Char('-')) ? args.at(demoIndex + 1)
+                                                                                             : QString();
+        const QString path = DemoMode::scenarioPath(requested);
+        DemoScenario  scenario;
+        QString       error;
+        if (!DemoMode::loadScenario(path, &scenario, &error))
+        {
+            qCritical().noquote() << "demo scenario" << path << ":" << error;
+            return 1;
+        }
+        qInfo().noquote() << "demo mode, scenario" << path;
+        demoMode = std::make_unique<DemoMode>(&household, std::move(scenario));
+        musicServiceModel.setServiceFilter(demoMode->scenario().services);
+
+        // Main.qml restores the last selected room at startup.
+        const QString selectedUdn = demoMode->udnForRoom(demoMode->scenario().selected);
+        if (!selectedUdn.isEmpty())
+            appSettings.setLastSelectedZoneUdn(selectedUdn);
+    }
+
     household.startDiscovery();
 
     PlatformChrome platformChrome;

@@ -393,6 +393,12 @@ class ZonePlayer : public QObject
     Q_INVOKABLE void refreshMute();
     Q_INVOKABLE void refreshTransportState();
     Q_INVOKABLE void advancePositionTick();
+
+    // Demo mode: hold the elapsed time still for stable screen captures.
+    void setPositionTickEnabled(bool enabled)
+    {
+        m_positionTickEnabled = enabled;
+    }
     void             handleRenderingControlEvent(const QByteArray &body);
     void             handleAVTransportEvent(const QByteArray &body);
     void             handleContentDirectoryEvent(const QByteArray &body);
@@ -470,6 +476,7 @@ class ZonePlayer : public QObject
     int     m_positionSeconds    = 0;
     int     m_durationSeconds    = 0;
     int     m_currentTrackNumber = 0;
+    bool    m_positionTickEnabled = true;
 
     AVTransport       m_avTransport;
     RenderingControl  m_renderingControl;

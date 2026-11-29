@@ -82,6 +82,13 @@ qt_add_library(roomtunes_core STATIC
     services/SpotifyServiceConfig.h
     services/ThirdPartyMediaServers.h
     services/ThirdPartyMediaServers.cpp
+
+    demo/DemoScenario.h
+    demo/DemoScenario.cpp
+    demo/DemoNetwork.h
+    demo/DemoNetwork.cpp
+    demo/DemoMode.h
+    demo/DemoMode.cpp
 )
 
 target_include_directories(roomtunes_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

@@ -161,7 +161,11 @@ void SonosLibraryService::doBrowse(const QString &objectId, ResultCallback callb
                      categoryItem(QStringLiteral("A:ALBUM"), tr("Albums")),
                      categoryItem(QStringLiteral("A:GENRE"), tr("Genres")),
                      categoryItem(QStringLiteral("A:TRACKS"), tr("Tracks")),
-                     categoryItem(QStringLiteral("A:PLAYLISTS"), tr("Playlists")),
+                     // SQ: is the household's Sonos playlists (saved
+                     // queues); A:PLAYLISTS is only playlist files imported
+                     // from the music library share.
+                     categoryItem(QStringLiteral("SQ:"), tr("Sonos Playlists")),
+                     categoryItem(QStringLiteral("A:PLAYLISTS"), tr("Imported Playlists")),
                  });
         return;
     }

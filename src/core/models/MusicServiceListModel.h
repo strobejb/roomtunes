@@ -2,6 +2,7 @@
 
 #include <QAbstractListModel>
 #include <QList>
+#include <QStringList>
 #include <QVariantList>
 
 namespace RoomTunes
@@ -41,6 +42,10 @@ class MusicServiceListModel : public QAbstractListModel
 
     Q_INVOKABLE QVariantList searchServiceItems() const;
 
+    // Demo mode: show only these services (matched by title, ignoring
+    // case), in this order. Empty = every service, ordered by use.
+    void setServiceFilter(const QStringList &titles);
+
   private slots:
     void rebuild();
 
@@ -48,10 +53,13 @@ class MusicServiceListModel : public QAbstractListModel
     MusicService         *serviceAt(int row) const;
     QList<MusicService *> orderedServices() const;
     qint64                browseHistoryScore(MusicService *service) const;
+    QList<MusicService *> filteredServices(const QList<MusicService *> &services) const;
 
     Household            *m_household;
     BrowseHistoryStore   *m_browseHistoryStore;
     QList<MusicService *> m_services;
+    QStringList           m_serviceFilter;
+    mutable bool          m_filterMissesLogged = false;
 };
 
 } // namespace RoomTunes

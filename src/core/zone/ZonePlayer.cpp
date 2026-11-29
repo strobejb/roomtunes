@@ -1262,7 +1262,7 @@ QString ZonePlayer::serviceIconForMetadata(const DidlItem &item) const
 
 void ZonePlayer::advancePositionTick()
 {
-    if (m_playState != PlayState::Playing || m_durationSeconds <= 0)
+    if (!m_positionTickEnabled || m_playState != PlayState::Playing || m_durationSeconds <= 0)
         return;
 
     setPosition(std::min(m_positionSeconds + 1, m_durationSeconds), m_durationSeconds);

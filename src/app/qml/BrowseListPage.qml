@@ -76,6 +76,50 @@ Item {
     property string errorMessage: ""
     property var items: []
 
+    // The Sonos Favourites page groups its items by what they are, like
+    // the Sonos app does. Favourites keep their Sonos order within a group.
+    readonly property bool groupsFavourites: !root.isSearchResults && root.objectId === "FV:2"
+    readonly property var favouriteGroupOrder: [
+        qsTr("Playlists"), qsTr("Albums"), qsTr("Artists"), qsTr("Songs"), qsTr("Stations"), qsTr("Other")
+    ]
+
+    // upnpClass is the favourite's inner (r:resMD) class, e.g.
+    // object.container.playlistContainer or
+    // object.item.audioItem.audioBroadcast.
+    function favouriteGroup(item) {
+        var upnpClass = String(item.upnpClass || "")
+        if (upnpClass.indexOf("audioBroadcast") >= 0)
+            return qsTr("Stations")
+        if (upnpClass.indexOf("musicTrack") >= 0)
+            return qsTr("Songs")
+        if (upnpClass.indexOf("album") >= 0)
+            return qsTr("Albums")
+        if (upnpClass.indexOf("person") >= 0 || upnpClass.indexOf("Artist") >= 0)
+            return qsTr("Artists")
+        // A Sonos playlist is a bare object.container with an
+        // x-rincon-playlist uri; a container with no uri at all (e.g. a
+        // Sonos Radio shortcut) isn't something to call a playlist.
+        if (upnpClass.indexOf("playlistContainer") >= 0
+                || (upnpClass.indexOf("object.container") === 0 && !!item.uri))
+            return qsTr("Playlists")
+        return qsTr("Other")
+    }
+
+    function groupedFavourites(results) {
+        var order = root.favouriteGroupOrder
+        var grouped = results.map(function(item, index) {
+            var copy = Object.assign({}, item)
+            copy.favouriteGroup = root.favouriteGroup(item)
+            copy.favouriteIndex = index
+            return copy
+        })
+        grouped.sort(function(a, b) {
+            var byGroup = order.indexOf(a.favouriteGroup) - order.indexOf(b.favouriteGroup)
+            return byGroup !== 0 ? byGroup : a.favouriteIndex - b.favouriteIndex
+        })
+        return grouped
+    }
+
     // Computed once at creation and left stable for this page's lifetime --
     // distinguishes this page's in-flight browse()/search() call from any
     // other page's, so a stale reply arriving after the user has already
@@ -173,7 +217,7 @@ Item {
                 return
             root.loading = false
             if (ok) {
-                root.items = results
+                root.items = root.groupsFavourites ? root.groupedFavourites(results) : results
             } else {
                 root.errorMessage = message
                 root.items = []
@@ -595,6 +639,19 @@ Item {
                 boundsBehavior: Flickable.StopAtBounds
                 spacing: 4
                 model: root.items
+
+                section.property: root.groupsFavourites ? "favouriteGroup" : ""
+                section.delegate: Label {
+                    required property string section
+                    width: listView.width
+                    leftPadding: 5
+                    topPadding: 12
+                    bottomPadding: 4
+                    text: section
+                    font.pixelSize: 14
+                    font.weight: Typography.emphasisWeight
+                    color: Theme.textPrimary
+                }
 
                 header: Item {
                     id: listHeaderContainer

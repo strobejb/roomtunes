@@ -27,6 +27,7 @@ Q_LOGGING_CATEGORY(logServices, "roomtunes.core.services")
 Q_LOGGING_CATEGORY(logSoap, "roomtunes.core.soap")
 Q_LOGGING_CATEGORY(logSmapi, "roomtunes.core.smapi")
 Q_LOGGING_CATEGORY(logEventing, "roomtunes.core.eventing")
+Q_LOGGING_CATEGORY(logDemo, "roomtunes.core.demo")
 
 namespace
 {
