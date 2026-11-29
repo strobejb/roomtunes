@@ -167,11 +167,22 @@ jobs:
           arch: clang_64
           cache: true
 
+      # Universal (Apple Silicon + Intel) -- Qt's macOS binaries are
+      # universal already.
       - name: Configure
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
 
       - name: Build
         run: cmake --build build --parallel
 
       - name: Test
         run: ctest --test-dir build --output-on-failure
+
+      - name: Package (macdeployqt + dmg)
+        run: scripts/package-macos.sh build "roomtunes-${ROOMTUNES_FILE_VERSION}-macos-universal.dmg"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: roomtunes-macos
+          path: roomtunes-*-macos-universal.dmg

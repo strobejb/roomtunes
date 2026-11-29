@@ -20,8 +20,17 @@ ApplicationWindow {
     // border; WindowsChrome.cpp collapses the title bar visually via
     // WM_NCCALCSIZE). GNOME/KDE have no equivalent, so they go fully
     // frameless and RoomTunes draws its own chrome instead.
-    flags: PlatformChrome.isWindows ? Qt.Window : (Qt.Window | Qt.FramelessWindowHint)
-    color: PlatformChrome.isWindows ? Theme.windowBackground : "transparent"
+    //
+    // macOS keeps the native window too -- frame, rounded corners, shadow,
+    // edge resizing and the traffic-light buttons -- but extends the content
+    // up under the (transparent) title bar, so TitleBar.qml draws in that
+    // space and only leaves room for the traffic lights on its left.
+    flags: PlatformChrome.isWindows
+           ? Qt.Window
+           : PlatformChrome.isMac
+             ? (Qt.Window | Qt.ExpandedClientAreaHint | Qt.NoTitleBarBackgroundHint)
+             : (Qt.Window | Qt.FramelessWindowHint)
+    color: PlatformChrome.isWindows || PlatformChrome.isMac ? Theme.windowBackground : "transparent"
 
     readonly property bool maximizedOrFullScreen:
         visibility === Window.Maximized || visibility === Window.FullScreen
@@ -31,7 +40,7 @@ ApplicationWindow {
     // margin to self-paint a shadow into (linux-chrome.cpp/shadow-chrome.cpp
     // in qexed). That margin doubles as extra resize-grab area.
     readonly property int shadowMargin: (PlatformChrome.isKde && !maximizedOrFullScreen) ? 10 : 0
-    readonly property int contentRadius: (!PlatformChrome.isWindows && !maximizedOrFullScreen) ? 12 : 0
+    readonly property int contentRadius: (!PlatformChrome.isWindows && !PlatformChrome.isMac && !maximizedOrFullScreen) ? 12 : 0
 
     // NowPlayingWide's own cap in a very wide window -- past this, its
     // title/artist column would just be mostly empty space next to a
@@ -661,7 +670,9 @@ ApplicationWindow {
         ResizeBorder {
             appWindow: window
             // No point grabbing for a resize on a maximized/full-screen window.
-            enabled: !window.maximizedOrFullScreen
+            // macOS's native frame does its own edge resizing (and
+            // startSystemResize isn't supported there).
+            enabled: !window.maximizedOrFullScreen && !PlatformChrome.isMac
             visible: enabled
         }
     }

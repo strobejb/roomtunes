@@ -54,7 +54,9 @@ void parseButtonLayout(const QString &layout, QStringList &left, QStringList &ri
 
 PlatformChrome::PlatformChrome(QObject *parent) : QObject(parent)
 {
-#ifndef Q_OS_WIN
+#if defined(Q_OS_MACOS)
+    // Native traffic lights only -- no custom window buttons.
+#elif !defined(Q_OS_WIN)
     parseButtonLayout(platformButtonLayout(), m_leftButtons, m_rightButtons);
 #else
     m_rightButtons = {QStringLiteral("minimize"), QStringLiteral("maximize"), QStringLiteral("close")};
@@ -64,6 +66,15 @@ PlatformChrome::PlatformChrome(QObject *parent) : QObject(parent)
 bool PlatformChrome::isWindows() const
 {
 #ifdef Q_OS_WIN
+    return true;
+#else
+    return false;
+#endif
+}
+
+bool PlatformChrome::isMac() const
+{
+#ifdef Q_OS_MACOS
     return true;
 #else
     return false;

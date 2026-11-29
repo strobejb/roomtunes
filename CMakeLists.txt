@@ -14,6 +14,12 @@ foreach(_version_part MAJOR MINOR PATCH BUILD_COUNT)
     endif()
 endforeach()
 
+# Before project(): the deployment target must be set before the first
+# language is enabled. 13.0 is Qt 6.10's own minimum. Override with
+# -DCMAKE_OSX_DEPLOYMENT_TARGET=... if needed; architectures (universal
+# arm64;x86_64 in CI) are chosen at configure time the same way.
+set(CMAKE_OSX_DEPLOYMENT_TARGET "13.0" CACHE STRING "Minimum macOS version")
+
 project(RoomTunes
     VERSION ${ROOMTUNES_VERSION_MAJOR}.${ROOMTUNES_VERSION_MINOR}.${ROOMTUNES_VERSION_PATCH}
     LANGUAGES CXX

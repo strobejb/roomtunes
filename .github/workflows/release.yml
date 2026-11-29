@@ -224,11 +224,61 @@ jobs:
           name: roomtunes-windows
           path: roomtunes-*-windows-x86_64.zip
 
+  build-macos:
+    needs: prepare-release
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare-release.outputs.tag }}
+
+      - name: Stamp build version
+        shell: python
+        run: |
+          import os
+          import subprocess
+          import sys
+
+          subprocess.check_call([
+              sys.executable, "scripts/stamp_version.py",
+              "--build-count", os.environ["GITHUB_RUN_NUMBER"],
+              "--ref-name", "${{ needs.prepare-release.outputs.tag }}",
+          ])
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.10.*'
+          host: mac
+          target: desktop
+          arch: clang_64
+          cache: true
+
+      # Universal (Apple Silicon + Intel).
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Package (macdeployqt + dmg)
+        run: scripts/package-macos.sh build "roomtunes-${ROOMTUNES_FILE_VERSION}-macos-universal.dmg"
+
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: roomtunes-macos
+          path: roomtunes-*-macos-universal.dmg
+
   publish-release:
     needs:
       - prepare-release
       - build-linux
       - build-windows
+      - build-macos
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

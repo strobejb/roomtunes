@@ -179,6 +179,49 @@ set_target_properties(RoomTunes PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
 )
 
+if(APPLE)
+    # App icon: AppIcon.icns built from resources/icons/app.png at build
+    # time with macOS's own sips/iconutil, so no .icns is checked in (same
+    # idea as the Windows CI job generating app.ico from the PNG).
+    set(ROOMTUNES_ICONSET "${CMAKE_CURRENT_BINARY_DIR}/AppIcon.iconset")
+    set(ROOMTUNES_ICNS "${CMAKE_CURRENT_BINARY_DIR}/AppIcon.icns")
+    set(ROOMTUNES_ICON_PNG "${CMAKE_CURRENT_SOURCE_DIR}/resources/icons/app.png")
+    set(_iconset_commands)
+    foreach(_size 16 32 128 256 512)
+        math(EXPR _size2x "${_size} * 2")
+        list(APPEND _iconset_commands
+            COMMAND sips -z ${_size} ${_size} "${ROOMTUNES_ICON_PNG}"
+                    --out "${ROOMTUNES_ICONSET}/icon_${_size}x${_size}.png"
+            COMMAND sips -z ${_size2x} ${_size2x} "${ROOMTUNES_ICON_PNG}"
+                    --out "${ROOMTUNES_ICONSET}/icon_${_size}x${_size}@2x.png")
+    endforeach()
+    add_custom_command(
+        OUTPUT "${ROOMTUNES_ICNS}"
+        COMMAND ${CMAKE_COMMAND} -E rm -rf "${ROOMTUNES_ICONSET}"
+        COMMAND ${CMAKE_COMMAND} -E make_directory "${ROOMTUNES_ICONSET}"
+        ${_iconset_commands}
+        COMMAND iconutil -c icns "${ROOMTUNES_ICONSET}" -o "${ROOMTUNES_ICNS}"
+        DEPENDS "${ROOMTUNES_ICON_PNG}"
+        COMMENT "Generating AppIcon.icns"
+        VERBATIM
+    )
+    target_sources(RoomTunes PRIVATE "${ROOMTUNES_ICNS}")
+    set_source_files_properties("${ROOMTUNES_ICNS}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+
+    # Custom Info.plist (resources/macos/Info.plist.in) -- mainly for
+    # NSLocalNetworkUsageDescription, without which macOS 15+ blocks the
+    # SSDP discovery and every speaker request.
+    set_target_properties(RoomTunes PROPERTIES
+        MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/resources/macos/Info.plist.in"
+        MACOSX_BUNDLE_BUNDLE_NAME "Room Tunes"
+        MACOSX_BUNDLE_GUI_IDENTIFIER "net.catch22.roomtunes"
+        MACOSX_BUNDLE_ICON_FILE "AppIcon"
+        MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
+        MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}.${ROOMTUNES_VERSION_BUILD_COUNT}"
+        MACOSX_BUNDLE_COPYRIGHT "Copyright James Brown. GPL-3.0-or-later."
+    )
+endif()
+
 if(UNIX AND NOT APPLE)
     set_target_properties(RoomTunes PROPERTIES OUTPUT_NAME roomtunes)
 

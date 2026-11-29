@@ -12,6 +12,9 @@ class PlatformChrome : public QObject
     Q_OBJECT
 
     Q_PROPERTY(bool isWindows READ isWindows CONSTANT)
+    // macOS keeps its native traffic-light buttons (see Main.qml/TitleBar.qml),
+    // so leftButtons/rightButtons are empty there.
+    Q_PROPERTY(bool isMac READ isMac CONSTANT)
     Q_PROPERTY(bool isKde READ isKde CONSTANT)
     Q_PROPERTY(bool isGnome READ isGnome CONSTANT)
     Q_PROPERTY(QStringList leftButtons READ leftButtons CONSTANT)
@@ -21,6 +24,7 @@ class PlatformChrome : public QObject
     explicit PlatformChrome(QObject *parent = nullptr);
 
     bool isWindows() const;
+    bool isMac() const;
     bool isKde() const;
     bool isGnome() const;
 

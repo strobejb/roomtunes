@@ -16,11 +16,21 @@ Item {
     // the Now Playing column's center instead.
     property real centerX: width / 2
 
+    // Header-bar style (menu button on the left, symbolic icons): Linux and
+    // macOS. On macOS the native traffic lights sit at the bar's top-left,
+    // so the menu button moves right of them (SafeArea reports how much
+    // room they take, already in this item's zoomed coordinates; the
+    // fallback covers a Qt that reports none) and no window buttons are
+    // drawn. The bar is also shorter there, near the native title bar
+    // height, so the traffic lights line up with its contents.
     readonly property bool linuxHeaderBar: !PlatformChrome.isWindows
     readonly property var linuxWindowButtons: configuredWindowButtons()
     readonly property int buttonEdgePadding: linuxHeaderBar ? 6 : 0
+    readonly property real trafficLightsInset: PlatformChrome.isMac
+        ? Math.max(SafeArea.margins.left, 72 / UiScale.zoom) + 4
+        : 0
 
-    implicitHeight: linuxHeaderBar ? 46 : 40
+    implicitHeight: PlatformChrome.isMac ? 32 : (linuxHeaderBar ? 46 : 40)
 
     function glyphFor(name) {
         switch (name) {
@@ -36,6 +46,8 @@ Item {
     }
 
     function configuredWindowButtons() {
+        if (PlatformChrome.isMac)
+            return []
         var controls = []
         var configured = PlatformChrome.leftButtons.concat(PlatformChrome.rightButtons)
         for (var i = 0; i < configured.length; ++i) {
@@ -67,7 +79,7 @@ Item {
         // palettes and About; see ThemeSwitcher.qml).
         WindowButton {
             id: menuButton
-            Layout.leftMargin: titleBar.buttonEdgePadding
+            Layout.leftMargin: PlatformChrome.isMac ? titleBar.trafficLightsInset : titleBar.buttonEdgePadding
             glyph: "☰"
             glyphPixelSize: titleBar.linuxHeaderBar ? 20 : 11
             linuxHeaderBar: titleBar.linuxHeaderBar
