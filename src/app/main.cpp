@@ -6,6 +6,7 @@
 #include <QQmlContext>
 #include <QQuickStyle>
 #include <QQuickWindow>
+#include <QUrl>
 #include <qqml.h>
 
 #include "Logging.h"
@@ -115,6 +116,9 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("PlatformChrome"), &platformChrome);
     engine.rootContext()->setContextProperty(QStringLiteral("queueModel"), &queueModel);
     engine.rootContext()->setContextProperty(QStringLiteral("appVersion"), QStringLiteral(PRODUCT_VERSION_STRING));
+    // About dialog's "Config" row.
+    engine.rootContext()->setContextProperty(QStringLiteral("configDirUrl"),
+                                             QUrl::fromLocalFile(configDirectoryPath()));
 
     QObject::connect(
         &engine, &QQmlApplicationEngine::objectCreationFailed, &app,

@@ -180,15 +180,32 @@ ApplicationWindow {
 
     // Popups/menus/dialogs live in the window's overlay layer, outside
     // zoomRoot, so it gets the same logical-size-then-scale treatment.
-    Binding {
-        target: window.Overlay.overlay
-        property: "width"
-        value: window.width / UiScale.zoom
+    //
+    // Its size can't be a plain Binding: ApplicationWindow itself resets
+    // the overlay to the real window size on every resize, and depending
+    // on ordering that can land after the Binding's own update -- leaving
+    // the overlay unzoomed, so centered dialogs (About, Sign In, New
+    // Playlist) sit off-center and run off the window. Re-assert it
+    // whenever anything (including that reset) changes it instead.
+    function syncOverlaySize() {
+        const overlay = window.Overlay.overlay
+        const w = window.width / UiScale.zoom
+        const h = window.height / UiScale.zoom
+        if (overlay.width !== w)
+            overlay.width = w
+        if (overlay.height !== h)
+            overlay.height = h
     }
-    Binding {
+    onWidthChanged: syncOverlaySize()
+    onHeightChanged: syncOverlaySize()
+    Connections {
+        target: UiScale
+        function onZoomChanged() { window.syncOverlaySize() }
+    }
+    Connections {
         target: window.Overlay.overlay
-        property: "height"
-        value: window.height / UiScale.zoom
+        function onWidthChanged() { window.syncOverlaySize() }
+        function onHeightChanged() { window.syncOverlaySize() }
     }
     Binding {
         target: window.Overlay.overlay
@@ -233,7 +250,10 @@ ApplicationWindow {
         }
     }
 
-    Component.onCompleted: restoreSelectedZone()
+    Component.onCompleted: {
+        restoreSelectedZone()
+        syncOverlaySize()
+    }
 
     // Drives the window-wide dim behind an open ActionMenu (see
     // overlayDim below) -- ActionMenuState is incremented by every

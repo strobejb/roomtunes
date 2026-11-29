@@ -3,11 +3,16 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Shapes
 
-// App menu header: a GNOME-style "style switcher" (Follow System / Light /
-// Dark swatch circles) and a palette list (built-in Default plus
-// one row per *.palette file from PaletteStore), with a Zoom row
-// ([-] 120% [+], same as Ctrl+wheel / Ctrl+=/-; click the % to reset)
-// between the two.
+// App menu content (ActionMenu headerComponent), two GNOME-style pages
+// that slide between each other in place:
+//
+//   main:     style switcher (Follow System / Light / Dark swatch
+//             circles), Zoom row ([-] 120% [+], same as Ctrl+wheel /
+//             Ctrl+=/-; click the % to reset), "Theme (current) ›",
+//             "About".
+//   palettes: "‹ Theme" back row, then the palette list (built-in
+//             Default plus one row per *.palette file from PaletteStore)
+//             and "Open Palettes Folder…".
 //
 // Swatches preview the current palette's light/dark base colors; the
 // current choice gets an accent ring plus a small check badge. Picking a
@@ -27,8 +32,103 @@ Item {
     readonly property color lightSwatch: Theme.previewLight
     readonly property color darkSwatch: Theme.previewDark
 
-    implicitWidth: Math.max(row.implicitWidth + 24, 220)
-    implicitHeight: column.implicitHeight
+    // "main" or "palettes".
+    property string page: "main"
+    readonly property bool onPalettes: page === "palettes"
+
+    // The menu owner closes the menu and shows the About dialog.
+    signal aboutRequested()
+
+    implicitWidth: Math.max(row.implicitWidth + 24, 220, palettesPage.implicitWidth)
+    implicitHeight: onPalettes ? palettesPage.implicitHeight : column.implicitHeight
+    clip: true
+
+    // Closing the menu hides this too; always reopen on the main page.
+    onVisibleChanged: {
+        if (!visible)
+            page = "main"
+    }
+
+    // A full-width menu row: label on the left, optional dimmed value
+    // text, and an optional trailing (or leading) icon.
+    component MenuRow: Item {
+        id: menuRow
+        property string label
+        property string value
+        property url leadingIcon: ""
+        property url trailingIcon: ""
+        property bool bold: false
+        signal clicked()
+
+        Layout.fillWidth: true
+        implicitWidth: rowLabel.implicitWidth + rowValue.implicitWidth + 80
+        implicitHeight: 32
+
+        Rectangle {
+            anchors.fill: parent
+            radius: 6
+            color: rowMouse.pressed ? Theme.pressed
+                 : rowMouse.containsMouse ? Theme.hover
+                 : "transparent"
+        }
+
+        SvgIcon {
+            id: rowLeading
+            visible: menuRow.leadingIcon.toString().length > 0
+            anchors.left: parent.left
+            anchors.leftMargin: 8
+            anchors.verticalCenter: parent.verticalCenter
+            source: menuRow.leadingIcon
+            size: 16
+        }
+
+        Text {
+            id: rowLabel
+            anchors.left: rowLeading.visible ? rowLeading.right : parent.left
+            anchors.leftMargin: rowLeading.visible ? 8 : 14
+            anchors.verticalCenter: parent.verticalCenter
+            text: menuRow.label
+            font.pixelSize: 13
+            font.weight: menuRow.bold ? Typography.emphasisWeight : Font.Normal
+            color: Theme.textPrimary
+        }
+
+        Text {
+            id: rowValue
+            anchors.right: rowTrailing.visible ? rowTrailing.left : parent.right
+            anchors.rightMargin: rowTrailing.visible ? 6 : 14
+            anchors.verticalCenter: parent.verticalCenter
+            text: menuRow.value
+            font.pixelSize: 13
+            color: Theme.textSecondary
+        }
+
+        SvgIcon {
+            id: rowTrailing
+            visible: menuRow.trailingIcon.toString().length > 0
+            anchors.right: parent.right
+            anchors.rightMargin: 8
+            anchors.verticalCenter: parent.verticalCenter
+            source: menuRow.trailingIcon
+            size: 16
+        }
+
+        MouseArea {
+            id: rowMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: menuRow.clicked()
+        }
+    }
+
+    component MenuDivider: Rectangle {
+        Layout.fillWidth: true
+        Layout.preferredHeight: 1
+        Layout.topMargin: 4
+        Layout.bottomMargin: 4
+        color: Theme.divider
+    }
 
     function inkFor(c) {
         return Theme.luminance(c) > 0.55 ? Theme.inkOnLight : Theme.inkOnDark
@@ -36,9 +136,13 @@ Item {
 
     ColumnLayout {
         id: column
-        anchors.left: parent.left
-        anchors.right: parent.right
+        width: root.width
+        x: root.onPalettes ? -root.width : 0
         spacing: 2
+
+        Behavior on x {
+            NumberAnimation { duration: 200; easing.type: Easing.OutCubic }
+        }
 
         Item {
             Layout.fillWidth: true
@@ -259,6 +363,41 @@ Item {
             Layout.bottomMargin: 4
             color: Theme.divider
         }
+
+        MenuRow {
+            label: qsTr("Theme (%1)").arg(root.currentPalette === ""
+                ? qsTr("Default")
+                : (Theme.userPalette ? Theme.userPalette.name : ""))
+            trailingIcon: Theme.icon("chevron_right")
+            onClicked: root.page = "palettes"
+        }
+
+        MenuDivider {}
+
+        MenuRow {
+            label: qsTr("About Room Tunes")
+            onClicked: root.aboutRequested()
+        }
+    }
+
+    ColumnLayout {
+        id: palettesPage
+        width: root.width
+        x: root.onPalettes ? 0 : root.width
+        spacing: 2
+
+        Behavior on x {
+            NumberAnimation { duration: 200; easing.type: Easing.OutCubic }
+        }
+
+        MenuRow {
+            label: qsTr("Theme")
+            bold: true
+            leadingIcon: Theme.icon("chevron_left")
+            onClicked: root.page = "main"
+        }
+
+        MenuDivider {}
 
         // Palette rows: built-in Default, then each user palette.
         Repeater {

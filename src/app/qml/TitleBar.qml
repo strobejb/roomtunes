@@ -63,8 +63,8 @@ Item {
         anchors.fill: parent
         spacing: 0
 
-        // App menu button -- opens the app menu (currently just the
-        // GNOME-style light/dark/system style switcher).
+        // App menu button -- opens the app menu (style switcher, zoom,
+        // palettes and About; see ThemeSwitcher.qml).
         WindowButton {
             id: menuButton
             Layout.leftMargin: titleBar.buttonEdgePadding
@@ -77,7 +77,16 @@ Item {
                 id: appMenu
                 x: 0
                 y: menuButton.height + 6
-                headerComponent: ThemeSwitcher {}
+                headerComponent: ThemeSwitcher {
+                    onAboutRequested: {
+                        appMenu.close()
+                        aboutDialog.open()
+                    }
+                }
+            }
+
+            AboutDialog {
+                id: aboutDialog
             }
         }
 

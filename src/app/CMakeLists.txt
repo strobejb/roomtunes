@@ -42,6 +42,7 @@ qt_add_qml_module(RoomTunes
         qml/Main.qml
         qml/UiScale.qml
         qml/SvgIcon.qml
+        qml/AboutDialog.qml
         qml/BrowseGrid.qml
         qml/Typography.qml
         qml/Theme.qml
@@ -102,6 +103,8 @@ qt_add_qml_module(RoomTunes
         resources/icons/chevron_left_light.svg
         resources/icons/chevron_right.svg
         resources/icons/chevron_right_light.svg
+        resources/icons/external_link.svg
+        resources/icons/external_link_light.svg
         resources/icons/repeat.svg
         resources/icons/repeat_light.svg
         resources/icons/heart.svg
