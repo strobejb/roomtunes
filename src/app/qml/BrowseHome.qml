@@ -351,6 +351,7 @@ Item {
         }
 
         Flickable {
+            id: homeFlickable
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
@@ -368,25 +369,11 @@ Item {
                     spacing: 10
                     visible: recentlyPlayedRepeater.count > 0
 
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: 4
-
-                        Label {
-                            Layout.fillWidth: true
-                            text: qsTr("Recently Played")
-                            font.pixelSize: 14
-                            font.weight: Typography.emphasisWeight
-                            color: Theme.textPrimary
-                        }
-
-                        IconButton {
-                            iconSource: Theme.icon("chevron_right")
-                            iconSize: 16
-                            onClicked: root.browseStack.pushFolder(root.recentlyPlayedComponent, {
-                                stack: root.browseStack
-                            })
-                        }
+                    SectionHeader {
+                        title: qsTr("Recently Played")
+                        onClicked: root.browseStack.pushFolder(root.recentlyPlayedComponent, {
+                            stack: root.browseStack
+                        })
                     }
 
                     GridLayout {
@@ -440,33 +427,19 @@ Item {
                     spacing: 10
                     visible: root.favouritesLoading || root.favouriteItems.length > 0 || root.favouritesError.length > 0
 
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: 4
-
-                        Label {
-                            Layout.fillWidth: true
-                            text: qsTr("Sonos Favourites")
-                            font.pixelSize: 14
-                            font.weight: Typography.emphasisWeight
-                            color: Theme.textPrimary
-                        }
-
-                        IconButton {
-                            iconSource: Theme.icon("chevron_right")
-                            iconSize: 16
-                            enabled: !!root.libraryService && household.musicServicesReady
-                            onClicked: {
-                                if (!root.libraryService || !household.musicServicesReady)
-                                    return
-                                root.browseStack.pushFolder(root.pageComponent, {
-                                    title: qsTr("Sonos Favourites"),
-                                    service: root.libraryService,
-                                    objectId: "FV:2",
-                                    stack: root.browseStack,
-                                    pageComponent: root.pageComponent
-                                })
-                            }
+                    SectionHeader {
+                        title: qsTr("Sonos Favourites")
+                        enabled: !!root.libraryService && household.musicServicesReady
+                        onClicked: {
+                            if (!root.libraryService || !household.musicServicesReady)
+                                return
+                            root.browseStack.pushFolder(root.pageComponent, {
+                                title: qsTr("Sonos Favourites"),
+                                service: root.libraryService,
+                                objectId: "FV:2",
+                                stack: root.browseStack,
+                                pageComponent: root.pageComponent
+                            })
                         }
                     }
 
@@ -522,26 +495,12 @@ Item {
                     Layout.fillWidth: true
                     spacing: 10
 
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: 4
-
-                        Label {
-                            Layout.fillWidth: true
-                            text: qsTr("Your Services")
-                            font.pixelSize: 14
-                            font.weight: Typography.emphasisWeight
-                            color: Theme.textPrimary
-                        }
-
-                        IconButton {
-                            iconSource: Theme.icon("chevron_right")
-                            iconSize: 16
-                            onClicked: root.browseStack.pushFolder(root.allServicesComponent, {
-                                stack: root.browseStack,
-                                pageComponent: root.pageComponent
-                            })
-                        }
+                    SectionHeader {
+                        title: qsTr("Your Services")
+                        onClicked: root.browseStack.pushFolder(root.allServicesComponent, {
+                            stack: root.browseStack,
+                            pageComponent: root.pageComponent
+                        })
                     }
 
                     Label {
@@ -645,5 +604,7 @@ Item {
                 }
             }
         }
+
+        ScrollHint { target: homeFlickable }
     }
 }

@@ -22,6 +22,22 @@ Item {
             Layout.fillWidth: true
             implicitHeight: 32
 
+            // The back chevron plus the title text act as one back control:
+            // hovering the title highlights the chevron (and shows the pointing
+            // hand), and clicking it goes back too. Stops at the end of the title
+            // text rather than spanning the whole header. Declared before
+            // backButton so the chevron keeps its own hover when pointed at.
+            MouseArea {
+                id: backTitleMouseArea
+                anchors.left: backButton.left
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                width: backTitle.x + Math.min(backTitle.contentWidth, backTitle.width) - backButton.x
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.stack.goBack()
+            }
+
             Item {
                 id: backButton
                 anchors.left: parent.left
@@ -33,7 +49,7 @@ Item {
                     anchors.fill: parent
                     radius: width / 2
                     antialiasing: true
-                    color: backMouseArea.containsMouse ? Theme.hover : "transparent"
+                    color: backMouseArea.containsMouse || backTitleMouseArea.containsMouse ? Theme.hover : "transparent"
                 }
 
                 SvgIcon {
@@ -53,6 +69,7 @@ Item {
             }
 
             Label {
+                id: backTitle
                 anchors.left: backButton.right
                 anchors.leftMargin: 4
                 anchors.right: parent.right
@@ -95,5 +112,7 @@ Item {
                 font.pixelSize: 13
             }
         }
+
+        ScrollHint { target: listView }
     }
 }

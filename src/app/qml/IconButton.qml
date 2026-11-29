@@ -18,6 +18,9 @@ Item {
     property color hoverColor: Theme.hover
     property color pressedColor: Theme.pressed
     readonly property bool hovered: mouseArea.containsMouse
+    // Shows the hover look while something else is hovered -- e.g. the
+    // whole header row a chevron button belongs to (SectionHeader.qml).
+    property bool highlighted: false
 
     signal clicked()
     signal pressed()
@@ -31,7 +34,7 @@ Item {
         antialiasing: true
         color: mouseArea.pressed
             ? button.pressedColor
-            : (mouseArea.containsMouse ? button.hoverColor : button.idleColor)
+            : (mouseArea.containsMouse || button.highlighted ? button.hoverColor : button.idleColor)
     }
 
     SvgIcon {

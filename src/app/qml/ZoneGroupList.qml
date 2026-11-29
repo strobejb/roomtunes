@@ -274,6 +274,8 @@ Item {
         Component.onCompleted: revealSelectedZone()
     }
 
+    ScrollHint { target: zoneListView }
+
     // Busy indicator shown while processing -- zoneListView's own
     // opacity/enabled bindings above already handle fading and fully
     // disabling the list (including blocking hover, not just clicks), so

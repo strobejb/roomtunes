@@ -436,5 +436,7 @@ Item {
                 font.pixelSize: 13
             }
         }
+
+        ScrollHint { target: listView }
     }
 }
