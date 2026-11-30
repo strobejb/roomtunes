@@ -57,6 +57,14 @@ Popup {
             placeholderText: qsTr("Playlist name")
             selectByMouse: true
             font.pixelSize: 14
+            leftPadding: 10
+            rightPadding: 10
+            topPadding: 8
+            bottomPadding: 8
+            background: Rectangle {
+                radius: 6
+                color: Theme.fieldBackground
+            }
             onAccepted: {
                 const title = text.trim()
                 if (title.length === 0)

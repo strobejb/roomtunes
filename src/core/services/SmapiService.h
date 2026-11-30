@@ -120,6 +120,8 @@ class SmapiService : public MusicService
     void withCredentials(const QString &requestDescription, ResultCallback callback, std::function<void()> onReady);
     void applyStoredCredentials();
     void browseViaSoap(const QString &objectId, const QString &requestDescription, ResultCallback callback);
+    void browseViaSoapFrom(const QString &objectId, const QString &requestDescription, int index,
+                           QVariantList collected, ResultCallback callback);
     void browseRootViaManifest(ResultCallback callback, std::function<void()> fallback, bool allowAuthRefresh = true);
     void refreshAuthTokenForManifestBrowse(ResultCallback callback, std::function<void()> fallback);
     void resolveManifestBrowseEndpoint(std::function<void(const QString &)> callback);
@@ -129,8 +131,11 @@ class SmapiService : public MusicService
     // a "Client.TokenRefreshRequired" fault (see SoapResponse::
     // refreshedAuthToken()) can be retried once with the fresh credentials
     // instead of surfacing as a hard failure the caller sees.
+    // onTotal (optional) gets the result's <total> -- the full size of the
+    // folder, not just this page -- or -1 if the service didn't say.
     void runMetadataRequest(class QNetworkReply *reply, const QString &requestDescription, ResultCallback callback,
-                            std::function<QNetworkReply *()> reissue, bool isRetry = false);
+                            std::function<QNetworkReply *()> reissue, bool isRetry = false,
+                            std::function<void(int total)> onTotal = {});
 
     // SMAPI's search() takes a service-specific category id (Spotify's own
     // internal ids, not a universal string) -- confirmed against a real

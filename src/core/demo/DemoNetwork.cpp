@@ -464,8 +464,13 @@ DemoSpeaker::Result DemoSpeaker::handle(const QString &method, const QMap<QStrin
                    {QStringLiteral("Result"), QString()},
                    {QStringLiteral("NewUpdateID"), QStringLiteral("1")}});
     if (method == QStringLiteral("DestroyObject") || method == QStringLiteral("SaveQueue") ||
-        method == QStringLiteral("SaveAsSonosPlaylist"))
+        method == QStringLiteral("SaveAsSonosPlaylist") || method == QStringLiteral("AddURIToSavedQueue"))
         return ok();
+    if (method == QStringLiteral("ReorderTracksInSavedQueue"))
+        return ok({{QStringLiteral("NewUpdateID"), QString::number(args.value(QStringLiteral("UpdateID")).toInt() + 1)}});
+    if (method == QStringLiteral("CreateSavedQueue"))
+        return ok({{QStringLiteral("AssignedObjectID"), QStringLiteral("SQ:demo")},
+                   {QStringLiteral("NewUpdateID"), QStringLiteral("1")}});
 
     QWARN() << m_zone->roomName() << "demo speaker: unhandled action" << method;
     return fault(401); // invalid action

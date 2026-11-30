@@ -145,6 +145,21 @@ void RecentlyPlayedModel::recordSelectedItem(const QVariantMap &item)
     save();
 }
 
+void RecentlyPlayedModel::enterDemoMode()
+{
+    beginResetModel();
+    m_demo = true;
+    m_entries.clear();
+    endResetModel();
+}
+
+void RecentlyPlayedModel::setDemoEntries(const QVariantList &tracks)
+{
+    beginResetModel();
+    m_entries = tracks.mid(0, kMaxEntries);
+    endResetModel();
+}
+
 void RecentlyPlayedModel::load()
 {
     QFile file(recentlyPlayedFilePath());
@@ -161,6 +176,9 @@ void RecentlyPlayedModel::load()
 
 void RecentlyPlayedModel::save()
 {
+    if (m_demo)
+        return; // the real history file stays as it was
+
     QJsonArray entries;
     for (const QVariant &entry : std::as_const(m_entries))
         entries.append(variantMapToJsonObject(entry.toMap()));

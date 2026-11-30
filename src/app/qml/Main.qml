@@ -579,6 +579,7 @@ ApplicationWindow {
                                         anchors.leftMargin: 15
                                         anchors.rightMargin: 15
                                         zone: window.selectedZone
+                                        onZoneChosen: (zone) => window.chooseZone(zone)
                                     }
                                 }
 
@@ -665,6 +666,23 @@ ApplicationWindow {
                     NumberAnimation { property: "opacity"; duration: 320; easing.type: Easing.InOutQuad }
                 }
             ]
+        }
+
+        NoticePill {
+            id: noticePill
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 24
+            z: 10000
+        }
+
+        Connections {
+            target: window.selectedZone
+            ignoreUnknownSignals: true
+
+            function onNoticePosted(text, isError) {
+                noticePill.show(text, isError)
+            }
         }
 
         ResizeBorder {

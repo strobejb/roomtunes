@@ -183,6 +183,43 @@ void DemoMode::loadSourcesWhenReady()
         else if (!room.favourite.isEmpty())
             loadFavourite(speaker, room);
     }
+    loadRecentlyPlayed();
+}
+
+void DemoMode::loadRecentlyPlayed()
+{
+    const bool    fromPlaylist = !m_scenario.recentlyPlayedPlaylist.isEmpty();
+    const QString title = fromPlaylist ? m_scenario.recentlyPlayedPlaylist : m_scenario.recentlyPlayedFavourite;
+    if (title.isEmpty())
+        return;
+
+    MusicService *library = m_household->libraryService();
+    browse(library, fromPlaylist ? QStringLiteral("SQ:") : QStringLiteral("FV:2"),
+           [this, library, title, fromPlaylist](bool ok, const QVariantList &sources) {
+               const QVariantMap source = ok ? findByTitle(sources, title) : QVariantMap();
+               if (source.isEmpty())
+               {
+                   QWARN() << "recently played: no Sonos" << (fromPlaylist ? "playlist" : "favourite") << "named"
+                           << title << "-- available:" << titles(sources);
+                   return;
+               }
+               browse(library, source, [this, title](bool ok, const QVariantList &items) {
+                   QVariantList tracks;
+                   for (const QVariant &value : items)
+                   {
+                       const QVariantMap item = value.toMap();
+                       if (ok && !isContainer(item) && !item.value(QStringLiteral("uri")).toString().isEmpty())
+                           tracks.append(item);
+                   }
+                   if (tracks.isEmpty())
+                   {
+                       QWARN() << "recently played: no playable tracks in" << title;
+                       return;
+                   }
+                   QLOG() << "recently played:" << tracks.size() << "tracks from" << title;
+                   emit recentlyPlayedLoaded(tracks);
+               });
+           });
 }
 
 void DemoMode::loadPlaylist(DemoSpeaker *speaker, const DemoRoom &room)
@@ -287,11 +324,16 @@ void DemoMode::browse(MusicService *service, const QVariant &target, BrowseCallb
 
 QVariantMap DemoMode::findByTitle(const QVariantList &items, const QString &title)
 {
-    for (const QVariant &value : items)
+    // An exact match wins, so "Roomtunes" and "RoomTunes" can both exist and
+    // be told apart; otherwise any case will do.
+    for (const Qt::CaseSensitivity sensitivity : {Qt::CaseSensitive, Qt::CaseInsensitive})
     {
-        const QVariantMap item = value.toMap();
-        if (item.value(QStringLiteral("title")).toString().compare(title, Qt::CaseInsensitive) == 0)
-            return item;
+        for (const QVariant &value : items)
+        {
+            const QVariantMap item = value.toMap();
+            if (item.value(QStringLiteral("title")).toString().compare(title, sensitivity) == 0)
+                return item;
+        }
     }
     return {};
 }

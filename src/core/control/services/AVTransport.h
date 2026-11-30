@@ -61,6 +61,63 @@ class AVTransport : public UpnpServiceBase
         return request.send(m_soapUrl);
     }
 
+    // Appends to an existing Sonos playlist (a saved queue, "SQ:<n>").
+    // UpdateID must be the playlist's current one, from a Browse of it.
+    QNetworkReply *AddURIToSavedQueue(int instanceId, const QString &objectId, int updateId,
+                                      const QString &enqueuedUri, const QString &enqueuedUriMetaData)
+    {
+        SoapRequest request(m_netMgr, m_action, QStringLiteral("AddURIToSavedQueue"));
+        request.openEnvelope();
+        request.openCommand(QStringLiteral("u"));
+        request.writeIntParameter(QStringLiteral("InstanceID"), instanceId);
+        request.writeStrParameter(QStringLiteral("ObjectID"), objectId);
+        request.writeIntParameter(QStringLiteral("UpdateID"), updateId);
+        request.writeStrParameter(QStringLiteral("EnqueuedURI"), enqueuedUri);
+        request.writeStrParameter(QStringLiteral("EnqueuedURIMetaData"), enqueuedUriMetaData);
+        // 4294967295 (0xFFFFFFFF) means "at the end".
+        request.writeStrParameter(QStringLiteral("AddAtIndex"), QStringLiteral("4294967295"));
+        request.closeCommand();
+        request.closeEnvelope();
+        return request.send(m_soapUrl);
+    }
+
+    // Creates a new Sonos playlist holding the given URI (a track or a
+    // container such as an album).
+    QNetworkReply *CreateSavedQueue(int instanceId, const QString &title, const QString &enqueuedUri,
+                                    const QString &enqueuedUriMetaData)
+    {
+        SoapRequest request(m_netMgr, m_action, QStringLiteral("CreateSavedQueue"));
+        request.openEnvelope();
+        request.openCommand(QStringLiteral("u"));
+        request.writeIntParameter(QStringLiteral("InstanceID"), instanceId);
+        request.writeStrParameter(QStringLiteral("Title"), title);
+        request.writeStrParameter(QStringLiteral("EnqueuedURI"), enqueuedUri);
+        request.writeStrParameter(QStringLiteral("EnqueuedURIMetaData"), enqueuedUriMetaData);
+        request.closeCommand();
+        request.closeEnvelope();
+        return request.send(m_soapUrl);
+    }
+
+    // Moves and/or removes tracks in a Sonos playlist ("SQ:<n>"). Both
+    // lists are comma-separated 0-based positions: each TrackList entry
+    // moves to the matching NewPositionList entry (its final position), or
+    // is removed when that entry is empty.
+    QNetworkReply *ReorderTracksInSavedQueue(int instanceId, const QString &objectId, int updateId,
+                                             const QString &trackList, const QString &newPositionList)
+    {
+        SoapRequest request(m_netMgr, m_action, QStringLiteral("ReorderTracksInSavedQueue"));
+        request.openEnvelope();
+        request.openCommand(QStringLiteral("u"));
+        request.writeIntParameter(QStringLiteral("InstanceID"), instanceId);
+        request.writeStrParameter(QStringLiteral("ObjectID"), objectId);
+        request.writeIntParameter(QStringLiteral("UpdateID"), updateId);
+        request.writeStrParameter(QStringLiteral("TrackList"), trackList);
+        request.writeStrParameter(QStringLiteral("NewPositionList"), newPositionList);
+        request.closeCommand();
+        request.closeEnvelope();
+        return request.send(m_soapUrl);
+    }
+
     QNetworkReply *RemoveTrackFromQueue(int instanceId, const QString &objectId, int updateId)
     {
         SoapRequest request(m_netMgr, m_action, QStringLiteral("RemoveTrackFromQueue"));

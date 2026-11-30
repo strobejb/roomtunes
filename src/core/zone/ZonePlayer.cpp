@@ -878,7 +878,8 @@ void ZonePlayer::addItemToSonosFavourites(const QVariantMap &variant)
     if (item.title.isEmpty() || item.id.isEmpty())
         return;
 
-    m_control.addToSonosFavourites(this, item, [](bool, const QString &) {
+    m_control.addToSonosFavourites(this, item, [this](bool ok, const QString &) {
+        emit noticePosted(ok ? tr("Saved to Sonos Favourites") : tr("Couldn't save to Sonos Favourites"), !ok);
     });
 }
 
@@ -888,7 +889,97 @@ void ZonePlayer::removeItemFromSonosFavourites(const QVariantMap &variant)
     if (!isSonosFavouriteId(objectId))
         return;
 
-    m_control.removeFromSonosFavourites(this, objectId, [](bool) {
+    m_control.removeFromSonosFavourites(this, objectId, [this](bool ok) {
+        emit noticePosted(ok ? tr("Removed from Sonos Favourites") : tr("Couldn't remove from Sonos Favourites"),
+                          !ok);
+    });
+}
+
+void ZonePlayer::fetchSonosPlaylists()
+{
+    fetchSonosPlaylistsPage(0, {});
+}
+
+void ZonePlayer::fetchSonosPlaylistsPage(int startingIndex, QVariantList playlists)
+{
+    constexpr int pageSize = 100;
+    m_control.browse(
+        this, QStringLiteral("SQ:"),
+        [this, startingIndex, playlists](bool ok, const QString &, const QList<DidlItem> &items) mutable {
+            if (!ok)
+            {
+                emit sonosPlaylistsFetched(false, {});
+                return;
+            }
+            for (const DidlItem &item : items)
+            {
+                QVariantMap playlist;
+                playlist[QStringLiteral("id")]    = item.id;
+                playlist[QStringLiteral("title")] = item.title;
+                playlists.append(playlist);
+            }
+            if (items.size() == pageSize)
+                fetchSonosPlaylistsPage(startingIndex + pageSize, std::move(playlists));
+            else
+                emit sonosPlaylistsFetched(true, playlists);
+        },
+        startingIndex, pageSize, QStringLiteral("BrowseDirectChildren"));
+}
+
+bool ZonePlayer::canAddToSonosPlaylist(const QVariantMap &item) const
+{
+    return SonosPlaybackPayload::isQueueableItem(item);
+}
+
+void ZonePlayer::addItemToSonosPlaylist(const QVariantMap &item, const QString &playlistId,
+                                        const QString &playlistTitle)
+{
+    if (!playlistId.startsWith(QStringLiteral("SQ:")) || !SonosPlaybackPayload::isQueueableItem(item))
+        return;
+
+    m_control.addUriToSonosPlaylist(
+        this, playlistId, itemString(item, QStringLiteral("uri")),
+        QString::fromUtf8(SonosPlaybackPayload::buildItemMetadata(item)),
+        [this, playlistTitle](bool ok, const QString &error) {
+            if (ok)
+                emit noticePosted(tr("Added to %1").arg(playlistTitle), false);
+            else
+                emit noticePosted(tr("Couldn't add to %1 (%2)").arg(playlistTitle, error), true);
+        });
+}
+
+void ZonePlayer::addItemToNewSonosPlaylist(const QVariantMap &item, const QString &title)
+{
+    const QString trimmedTitle = title.trimmed();
+    if (trimmedTitle.isEmpty() || !SonosPlaybackPayload::isQueueableItem(item))
+        return;
+
+    m_control.createSonosPlaylist(
+        this, trimmedTitle, itemString(item, QStringLiteral("uri")),
+        QString::fromUtf8(SonosPlaybackPayload::buildItemMetadata(item)),
+        [this, trimmedTitle](bool ok, const QString &error) {
+            if (ok)
+                emit noticePosted(tr("Created playlist %1").arg(trimmedTitle), false);
+            else
+                emit noticePosted(tr("Couldn't create %1 (%2)").arg(trimmedTitle, error), true);
+        });
+}
+
+void ZonePlayer::deleteSonosPlaylist(const QString &playlistId, const QString &title)
+{
+    if (!playlistId.startsWith(QStringLiteral("SQ:")))
+        return;
+
+    m_control.deleteSonosPlaylist(this, playlistId, [this, playlistId, title](bool ok, const QString &error) {
+        if (ok)
+        {
+            emit sonosPlaylistDeleted(playlistId);
+            emit noticePosted(tr("Deleted %1").arg(title), false);
+        }
+        else
+        {
+            emit noticePosted(tr("Couldn't delete %1 (%2)").arg(title, error), true);
+        }
     });
 }
 
@@ -991,6 +1082,25 @@ void ZonePlayer::browseQueue(std::function<void(bool, const QString &, const QLi
                 callback(ok, result.errorMessage, result.items, result.updateIdKnown ? result.updateId : 0);
         },
         startingIndex, requestedCount, QStringLiteral("BrowseDirectChildren"));
+}
+
+void ZonePlayer::browseSonosPlaylist(
+    const QString &playlistId, std::function<void(bool, const QString &, const QList<DidlItem> &, int)> callback,
+    int startingIndex, int requestedCount)
+{
+    m_control.browseDetailed(
+        this, playlistId,
+        [callback](bool ok, const SonosZoneControl::BrowseResult &result) {
+            if (callback)
+                callback(ok, result.errorMessage, result.items, result.updateIdKnown ? result.updateId : 0);
+        },
+        startingIndex, requestedCount, QStringLiteral("BrowseDirectChildren"));
+}
+
+void ZonePlayer::reorderSonosPlaylist(const QString &playlistId, int updateId, const QString &trackList,
+                                      const QString &newPositionList, std::function<void(bool, int, QString)> callback)
+{
+    m_control.reorderSonosPlaylist(this, playlistId, updateId, trackList, newPositionList, std::move(callback));
 }
 
 void ZonePlayer::refreshVolume()

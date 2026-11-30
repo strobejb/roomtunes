@@ -50,9 +50,35 @@ Item {
         const cls = root.folderItem.upnpClass || ""
         return cls.indexOf("musicAlbum") >= 0 || cls.indexOf("musicArtist") >= 0 || cls.indexOf("playlistContainer") >= 0
     }
+    // Sonos playlists usually have no art of their own; they still get the
+    // header (with the placeholder) so the source line below says what
+    // they are.
     readonly property bool hasFolderArt: root.showFolderArt && !root.isSearchResults
-                                          && root.objectId !== "root" && !!root.folderItem.imageUrl
-                                          && root.folderIsAlbumArtistOrPlaylist
+                                          && root.objectId !== "root"
+                                          && ((!!root.folderItem.imageUrl && root.folderIsAlbumArtistOrPlaylist)
+                                              || root.isSonosPlaylist(root.folderItem))
+    // A playlist's subtitle names where it lives (service icon + name, or
+    // "Sonos Playlist") rather than its owner's username -- otherwise a
+    // Spotify playlist and a Sonos one look the same.
+    readonly property bool folderIsPlaylist: {
+        if (root.isSonosPlaylist(root.folderItem))
+            return true
+        const type = root.folderItem.itemType || ""
+        if (type.length > 0)
+            return type === "playlist"
+        return String(root.folderItem.upnpClass || "").indexOf("playlistContainer") >= 0
+    }
+    // The service a playlist belongs to: a favourite carries its own
+    // serviceId; otherwise it's the service being browsed.
+    readonly property var folderSourceService: {
+        const itemServiceId = Number(root.folderItem.serviceId)
+        if (itemServiceId > 0 && typeof household !== "undefined") {
+            const service = household.serviceById(itemServiceId)
+            if (service)
+                return service
+        }
+        return root.service && root.service.serviceId >= 0 ? root.service : null
+    }
     // The ZonePlayer a leaf-item click plays on -- see BrowseStack.qml's
     // "zone: stack.zone" binding on pageComponent, which supplies this for
     // every page (root and recursively-pushed sub-folders/search results)
@@ -171,15 +197,32 @@ Item {
     }
 
     function favouriteActionText(item) {
-        return isSonosFavourite(item) ? qsTr("Remove from Favourites") : qsTr("Favourite")
+        return isSonosFavourite(item) ? qsTr("Remove from Sonos Favourites") : qsTr("Save to Sonos Favourites")
+    }
+
+    // A Sonos playlist itself ("SQ:12"), not a track inside one.
+    function isSonosPlaylist(item) {
+        return item && /^SQ:\d+$/.test(String(item.id || ""))
+    }
+
+    function openPlaylistEditor(item) {
+        root.stack.pushPlaylistEditor({
+            playlistId: item.id,
+            title: item.title || "",
+            sourcePage: root
+        })
     }
 
     function rowMenuItems(item) {
-        const favouriteAction = root.favouriteActionText(item)
+        const sonosActions = [root.favouriteActionText(item)]
+        if (root.isSonosPlaylist(item))
+            sonosActions.push(qsTr("Edit Playlist"), qsTr("Delete Playlist"))
+        if (item && root.zone && root.zone.canAddToSonosPlaylist(item))
+            sonosActions.push(qsTr("Add to Sonos Playlist"))
         if (!item || !item.uri)
-            return [favouriteAction]
-        return [favouriteAction, "-", qsTr("Play Now"), qsTr("Play Next"),
-                qsTr("Add to End of Queue"), qsTr("Replace Queue")]
+            return sonosActions
+        return sonosActions.concat(["-", qsTr("Play Now"), qsTr("Play Next"),
+                                    qsTr("Add to End of Queue"), qsTr("Replace Queue")])
     }
 
     // Re-runs the same search under a different category -- e.g. the user
@@ -204,9 +247,32 @@ Item {
         searchInput.focus = false
     }
 
+    // Set by SonosPlaylistEditPage after it saves a change, so this page
+    // (the playlist, or the list of playlists) shows it on return.
+    property bool reloadOnReturn: false
+
     StackView.onStatusChanged: {
-        if (StackView.status !== StackView.Active)
+        if (StackView.status !== StackView.Active) {
             clearSearchPill()
+        } else if (reloadOnReturn) {
+            reloadOnReturn = false
+            load()
+        }
+    }
+
+    // A Sonos playlist was deleted: the list of playlists drops it, and
+    // the deleted playlist's own page (if this is it) closes.
+    Connections {
+        target: root.zone
+        ignoreUnknownSignals: true
+
+        function onSonosPlaylistDeleted(playlistId) {
+            if (!root.isSearchResults && root.objectId === "SQ:")
+                root.load()
+            else if (root.folderItem && root.folderItem.id === playlistId
+                     && root.StackView.status === StackView.Active)
+                root.stack.goBack()
+        }
     }
 
     Connections {
@@ -239,6 +305,28 @@ Item {
     // Shared by every row -- opened against whichever row's dots button
     // was clicked (see the delegate below), same approach as
     // QueuePanel.qml's rowMenu/Main.qml's zonesSettingsMenu.
+    SonosPlaylistPicker {
+        id: playlistPicker
+    }
+
+    ConfirmDialog {
+        id: deletePlaylistDialog
+        property var playlist: ({})
+        function openFor(item) {
+            playlist = item
+            open()
+        }
+        title: qsTr("Delete Playlist?")
+        message: qsTr("%1 will be removed from your Sonos system. This can't be undone.")
+                 .arg(String(playlist.title || ""))
+        confirmText: qsTr("Delete")
+        destructive: true
+        onConfirmed: {
+            if (root.zone)
+                root.zone.deleteSonosPlaylist(playlist.id, String(playlist.title || ""))
+        }
+    }
+
     ActionMenu {
         id: rowMenu
         property var currentItem: ({})
@@ -247,12 +335,24 @@ Item {
         onItemClicked: (text) => {
             if (!root.zone)
                 return
-            if (text === qsTr("Favourite")) {
+            if (text === qsTr("Save to Sonos Favourites")) {
                 root.zone.addItemToSonosFavourites(rowMenu.currentItem)
                 return
             }
-            if (text === qsTr("Remove from Favourites")) {
+            if (text === qsTr("Remove from Sonos Favourites")) {
                 root.zone.removeItemFromSonosFavourites(rowMenu.currentItem)
+                return
+            }
+            if (text === qsTr("Delete Playlist")) {
+                deletePlaylistDialog.openFor(rowMenu.currentItem)
+                return
+            }
+            if (text === qsTr("Edit Playlist")) {
+                root.openPlaylistEditor(rowMenu.currentItem)
+                return
+            }
+            if (text === qsTr("Add to Sonos Playlist")) {
+                playlistPicker.openFor(root.zone, rowMenu.currentItem)
                 return
             }
             if (!rowMenu.currentItem.uri)
@@ -797,13 +897,51 @@ Item {
 
                             Label {
                                 Layout.fillWidth: true
-                                visible: text.length > 0
+                                visible: !root.folderIsPlaylist && text.length > 0
                                 text: root.folderItem.artist ? root.folderItem.artist : ""
                                 font.pixelSize: 14
                                 color: Theme.textPrimary
                                 opacity: 0.65
                                 elide: Text.ElideRight
                                 horizontalAlignment: Text.AlignHCenter
+                            }
+
+                            // Playlists: where it lives, instead of the owner.
+                            RowLayout {
+                                id: playlistSourceRow
+                                readonly property bool sonos: root.isSonosPlaylist(root.folderItem)
+                                // No maximumWidth on the row itself: that makes
+                                // RowLayout stretch to it, pushing the logo
+                                // left. The label carries the cap instead.
+                                Layout.alignment: Qt.AlignHCenter
+                                visible: root.folderIsPlaylist && (sonos || !!root.folderSourceService)
+                                spacing: 6
+
+                                // Service logo, or the Music Library's own
+                                // (theme-neutral) icon for a Sonos playlist.
+                                RoundedImage {
+                                    visible: status === RoundedImage.Ready
+                                    Layout.preferredWidth: 18
+                                    Layout.preferredHeight: 18
+                                    source: playlistSourceRow.sonos
+                                            ? Qt.resolvedUrl("../resources/icons/library.svg")
+                                            : (root.folderSourceService ? root.folderSourceService.iconSource : "")
+                                    radius: 9
+                                }
+
+                                Label {
+                                    // Natural width (not fillWidth) so the
+                                    // row stays centred; elides if too long.
+                                    Layout.maximumWidth: root.width - 56
+                                    text: playlistSourceRow.sonos
+                                          ? qsTr("Sonos Playlist")
+                                          : (root.folderSourceService
+                                             ? qsTr("%1 Playlist").arg(root.folderSourceService.title) : "")
+                                    font.pixelSize: 14
+                                    color: Theme.textPrimary
+                                    opacity: 0.65
+                                    elide: Text.ElideRight
+                                }
                             }
 
                             RowLayout {
@@ -816,12 +954,47 @@ Item {
                                     id: playPill
                                     readonly property int maxWidth: root.width - shuffleButton.implicitWidth
                                                                      - folderMenuButton.implicitWidth - playPillRow.spacing * 2
-                                    Layout.preferredWidth: Math.min(24 + 10 + 4 + 16 + 4 + roomNameMeasure.implicitWidth,
+                                    // Play half + divider + chevron half.
+                                    Layout.preferredWidth: Math.min(24 + 10 + 4 + 16 + 4 + roomNameMeasure.implicitWidth
+                                                                    + 1 + zoneChevron.width,
                                                                     maxWidth)
                                     Layout.preferredHeight: 32
                                     radius: height / 2
-                                    color: playPillMouseArea.pressed ? Theme.buttonPressed
-                                                                      : (playPillMouseArea.containsMouse ? Theme.buttonHover : Theme.buttonBackground)
+                                    color: Theme.buttonBackground
+
+                                    // Hover/press fill for whichever half is
+                                    // under the pointer: rounded on its outer
+                                    // end only -- each fill is a full pill
+                                    // clipped square at the divider.
+                                    Item {
+                                        x: 0
+                                        width: zoneDivider.x
+                                        height: parent.height
+                                        clip: true
+
+                                        Rectangle {
+                                            width: parent.width + height
+                                            height: parent.height
+                                            radius: height / 2
+                                            color: playPillMouseArea.pressed ? Theme.buttonPressed
+                                                   : (playPillMouseArea.containsMouse ? Theme.buttonHover : "transparent")
+                                        }
+                                    }
+                                    Item {
+                                        x: zoneChevron.x
+                                        width: zoneChevron.width
+                                        height: parent.height
+                                        clip: true
+
+                                        Rectangle {
+                                            x: -height
+                                            width: parent.width + height
+                                            height: parent.height
+                                            radius: height / 2
+                                            color: zoneChevronMouseArea.pressed || zonePicker.visible ? Theme.buttonPressed
+                                                   : (zoneChevronMouseArea.containsMouse ? Theme.buttonHover : "transparent")
+                                        }
+                                    }
 
                                     Label {
                                         id: roomNameMeasure
@@ -831,9 +1004,12 @@ Item {
                                     }
 
                                     RowLayout {
-                                        anchors.fill: parent
+                                        anchors.left: parent.left
+                                        anchors.top: parent.top
+                                        anchors.bottom: parent.bottom
+                                        anchors.right: zoneDivider.left
                                         anchors.leftMargin: 4
-                                        anchors.rightMargin: 16
+                                        anchors.rightMargin: 12
                                         spacing: 10
 
                                         Item {
@@ -860,11 +1036,65 @@ Item {
 
                                     MouseArea {
                                         id: playPillMouseArea
-                                        anchors.fill: parent
+                                        anchors.left: parent.left
+                                        anchors.top: parent.top
+                                        anchors.bottom: parent.bottom
+                                        anchors.right: zoneDivider.left
                                         hoverEnabled: true
                                         cursorShape: Qt.PointingHandCursor
                                         enabled: !!root.zone && !!root.folderItem.uri
                                         onClicked: root.zone.playItem(root.folderItem)
+                                    }
+
+                                    Rectangle {
+                                        id: zoneDivider
+                                        anchors.right: zoneChevron.left
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: 1
+                                        height: parent.height - 12
+                                        color: Theme.divider
+                                    }
+
+                                    // Choose which room/group to play on.
+                                    Item {
+                                        id: zoneChevron
+                                        anchors.right: parent.right
+                                        anchors.top: parent.top
+                                        anchors.bottom: parent.bottom
+                                        width: 34
+
+                                        SvgIcon {
+                                            anchors.centerIn: parent
+                                            anchors.horizontalCenterOffset: -2
+                                            source: Theme.icon("chevron_down")
+                                            size: 16
+                                        }
+
+                                        MouseArea {
+                                            id: zoneChevronMouseArea
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            cursorShape: Qt.PointingHandCursor
+                                            enabled: !!root.folderItem.uri
+                                            onClicked: {
+                                                zonePicker.x = playPill.width - zonePicker.width
+                                                zonePicker.y = playPill.height + 6
+                                                zonePicker.open()
+                                            }
+                                        }
+                                    }
+
+                                    ZonePickerMenu {
+                                        id: zonePicker
+                                        currentZone: root.zone
+                                        onPicked: (zone) => {
+                                            if (!zone)
+                                                return
+                                            // Make it the selected room too, so
+                                            // Now Playing and this pill follow.
+                                            root.stack.chooseZone(zone)
+                                            zone.playItem(root.folderItem)
+                                        }
                                     }
                                 }
 

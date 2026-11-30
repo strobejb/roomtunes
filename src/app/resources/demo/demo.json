@@ -7,10 +7,13 @@
         "crossfade, and a source -- playlist (a Sonos playlist title) or favourite (a Sonos favourite title:",
         "a playlist/album favourite becomes the queue, a radio station plays with nowPlaying / nowPlayingArtist).",
         "For a queue: track (1-based), position (seconds), duration (seconds; otherwise made up).",
+        "recentlyPlayed: whose tracks fill Browse's Recently Played -- {playlist: ...} or {favourite: ...}.",
+        "Titles match exactly first (Roomtunes vs RoomTunes), then ignoring case.",
         "services: the music services to show, in order (a name also matches a longer title, e.g. TuneIn (New)).",
         "selected: the room selected at startup. freezePosition: hold elapsed time still."
     ],
     "freezePosition": true,
+    "recentlyPlayed": { "favourite": "Roomtunes" },
     "selected": "Living Room",
     "services": ["Spotify", "TuneIn", "BBC Sounds", "Sonos Radio"],
     "rooms": [
@@ -19,7 +22,7 @@
             "model": "Arc",
             "state": "playing",
             "volume": 32,
-            "playlist": "RoomTunes Demo",
+            "favourite": "Roomtunes",
             "track": 3,
             "position": 83,
             "duration": 227
@@ -33,7 +36,7 @@
             "name": "Office",
             "state": "paused",
             "volume": 18,
-            "playlist": "RoomTunes Demo",
+            "favourite": "Roomtunes",
             "track": 7,
             "position": 140
         },

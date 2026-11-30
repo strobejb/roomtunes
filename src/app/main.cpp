@@ -16,6 +16,7 @@
 #include "models/GroupedZoneModel.h"
 #include "models/MusicServiceListModel.h"
 #include "models/QueueModel.h"
+#include "models/SonosPlaylistModel.h"
 #include "models/RecentlyPlayedModel.h"
 #include "settings/AppSettings.h"
 #include "settings/PaletteStore.h"
@@ -54,6 +55,7 @@ int main(int argc, char *argv[])
     // app's own hand-built components).
     QQuickStyle::setStyle(QStringLiteral("Basic"));
     qmlRegisterType<RoundedImage>("RoomTunes", 1, 0, "RoundedImage");
+    qmlRegisterType<SonosPlaylistModel>("RoomTunes", 1, 0, "SonosPlaylistModel");
 
     Household             household;
     AppSettings           appSettings;
@@ -84,6 +86,9 @@ int main(int argc, char *argv[])
         }
         qInfo().noquote() << "demo mode, scenario" << path;
         demoMode = std::make_unique<DemoMode>(&household, std::move(scenario));
+        recentlyPlayedModel.enterDemoMode();
+        QObject::connect(demoMode.get(), &DemoMode::recentlyPlayedLoaded, &recentlyPlayedModel,
+                         &RecentlyPlayedModel::setDemoEntries);
         musicServiceModel.setServiceFilter(demoMode->scenario().services);
 
         // Main.qml restores the last selected room at startup.

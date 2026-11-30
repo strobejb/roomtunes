@@ -31,6 +31,13 @@ StackView {
 
     readonly property bool canGoBack: depth > 1
 
+    // A page asked to switch the selected room (e.g. the Play pill's room
+    // picker) -- Main.qml makes it the selected zone.
+    signal zoneChosen(var zone)
+    function chooseZone(zone) {
+        zoneChosen(zone)
+    }
+
     // Ordinary "descend into a folder" navigation.
     function pushFolder(component, properties) {
         pushEnter = folderPushEnter
@@ -43,6 +50,14 @@ StackView {
         pushEnter = searchPushEnter
         pushExit = searchPushExit
         push(component, properties)
+    }
+
+    // The Sonos playlist editor -- slides in like a folder.
+    function pushPlaylistEditor(properties) {
+        // Passed here, not bound in the Component below: there, "stack"
+        // would resolve to the page's own stack property (a binding loop
+        // leaving it null), not this StackView.
+        pushFolder(playlistEditPageComponent, Object.assign({ stack: stack, zone: stack.zone }, properties))
     }
 
     function pushHomeSearchResults(properties) {
@@ -120,6 +135,12 @@ StackView {
             pageComponent: browsePageComponent
             zone: stack.zone
         }
+    }
+
+    Component {
+        id: playlistEditPageComponent
+
+        SonosPlaylistEditPage {}
     }
 
     Component {

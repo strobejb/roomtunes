@@ -26,6 +26,10 @@ DemoScenario DemoScenario::fromJson(const QByteArray &json, QString *errorMessag
     scenario.freezePosition = root.value(QStringLiteral("freezePosition")).toBool(true);
     scenario.selected       = root.value(QStringLiteral("selected")).toString().trimmed();
 
+    const QJsonObject recent         = root.value(QStringLiteral("recentlyPlayed")).toObject();
+    scenario.recentlyPlayedPlaylist  = recent.value(QStringLiteral("playlist")).toString().trimmed();
+    scenario.recentlyPlayedFavourite = recent.value(QStringLiteral("favourite")).toString().trimmed();
+
     for (const QJsonValue &service : root.value(QStringLiteral("services")).toArray())
     {
         const QString title = service.toString().trimmed();

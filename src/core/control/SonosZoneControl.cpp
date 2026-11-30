@@ -219,6 +219,119 @@ void SonosZoneControl::saveQueueAsSonosPlaylist(QObject *context, const QString 
     });
 }
 
+void SonosZoneControl::addUriToSonosPlaylist(QObject *context, const QString &playlistId, const QString &uri,
+                                             const QString &metaData, std::function<void(bool, QString)> callback)
+{
+    // AddURIToSavedQueue rejects a stale UpdateID, so read the playlist's
+    // current one first (a one-item Browse is enough).
+    browseDetailed(
+        context, playlistId,
+        [this, context, playlistId, uri, metaData, callback](bool ok, const BrowseResult &result) {
+            if (!ok)
+            {
+                if (callback)
+                    callback(false, result.errorMessage);
+                return;
+            }
+            addUriToSonosPlaylistAt(context, playlistId, result.updateId, uri, metaData, callback);
+        },
+        /*startingIndex=*/0, /*requestedCount=*/1, QStringLiteral("BrowseDirectChildren"));
+}
+
+void SonosZoneControl::addUriToSonosPlaylistAt(QObject *context, const QString &playlistId, int updateId,
+                                               const QString &uri, const QString &metaData,
+                                               std::function<void(bool, QString)> callback)
+{
+    QNetworkReply *reply = m_avTransport.AddURIToSavedQueue(0, playlistId, updateId, uri, metaData);
+    QObject::connect(reply, &QNetworkReply::finished, context, [this, reply, playlistId, callback]() {
+        SoapResponse response(reply);
+        reply->deleteLater();
+
+        const QString error = response.error() ? soapErrorDetail(response) : QString();
+        if (response.error())
+            QWARN() << roomName() << "AddURIToSavedQueue(" << playlistId << ") failed:" << error;
+        if (callback)
+            callback(!response.error(), error);
+    });
+}
+
+void SonosZoneControl::createSonosPlaylist(QObject *context, const QString &title, const QString &uri,
+                                           const QString &metaData, std::function<void(bool, QString)> callback)
+{
+    // Create the playlist empty, then add to it -- the same two steps the
+    // Sonos app and other controllers use. CreateSavedQueue with the item's
+    // URI directly isn't reliably accepted for service containers.
+    QNetworkReply *reply = m_avTransport.CreateSavedQueue(0, title, QString(), QString());
+    QObject::connect(reply, &QNetworkReply::finished, context, [this, context, reply, uri, metaData, callback]() {
+        SoapResponse response(reply);
+        reply->deleteLater();
+
+        if (response.error())
+        {
+            const QString error = soapErrorDetail(response);
+            QWARN() << roomName() << "CreateSavedQueue failed:" << error;
+            if (callback)
+                callback(false, error);
+            return;
+        }
+
+        const QString playlistId = response.value(QStringLiteral("AssignedObjectID"));
+        if (playlistId.isEmpty())
+        {
+            QWARN() << roomName() << "CreateSavedQueue returned no AssignedObjectID";
+            if (callback)
+                callback(false, QStringLiteral("no playlist id returned"));
+            return;
+        }
+
+        bool      updateIdOk = false;
+        const int updateId   = response.value(QStringLiteral("NewUpdateID")).toInt(&updateIdOk);
+        if (updateIdOk)
+            addUriToSonosPlaylistAt(context, playlistId, updateId, uri, metaData, callback);
+        else
+            addUriToSonosPlaylist(context, playlistId, uri, metaData, callback);
+    });
+}
+
+void SonosZoneControl::reorderSonosPlaylist(QObject *context, const QString &playlistId, int updateId,
+                                            const QString &trackList, const QString &newPositionList,
+                                            std::function<void(bool, int, QString)> callback)
+{
+    QNetworkReply *reply =
+        m_avTransport.ReorderTracksInSavedQueue(0, playlistId, updateId, trackList, newPositionList);
+    QObject::connect(reply, &QNetworkReply::finished, context, [this, reply, playlistId, callback]() {
+        SoapResponse response(reply);
+        reply->deleteLater();
+
+        if (response.error())
+        {
+            const QString error = soapErrorDetail(response);
+            QWARN() << roomName() << "ReorderTracksInSavedQueue(" << playlistId << ") failed:" << error;
+            if (callback)
+                callback(false, 0, error);
+            return;
+        }
+        if (callback)
+            callback(true, response.value(QStringLiteral("NewUpdateID")).toInt(), QString());
+    });
+}
+
+void SonosZoneControl::deleteSonosPlaylist(QObject *context, const QString &playlistId,
+                                           std::function<void(bool, QString)> callback)
+{
+    QNetworkReply *reply = m_contentDirectory.DestroyObject(playlistId);
+    QObject::connect(reply, &QNetworkReply::finished, context, [this, reply, playlistId, callback]() {
+        SoapResponse response(reply);
+        reply->deleteLater();
+
+        const QString error = response.error() ? soapErrorDetail(response) : QString();
+        if (response.error())
+            QWARN() << roomName() << "DestroyObject(" << playlistId << ") failed:" << error;
+        if (callback)
+            callback(!response.error(), error);
+    });
+}
+
 void SonosZoneControl::addToSonosFavourites(QObject *context, const DidlItem &item,
                                             std::function<void(bool, QString)> callback)
 {

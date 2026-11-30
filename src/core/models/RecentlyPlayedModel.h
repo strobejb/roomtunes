@@ -45,6 +45,11 @@ class RecentlyPlayedModel : public QAbstractListModel
     QVariant               data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
     QHash<int, QByteArray> roleNames() const override;
 
+    // Demo mode: drop the real history, never write it back, and show the
+    // scenario's tracks instead (setDemoEntries) once they're loaded.
+    void enterDemoMode();
+    void setDemoEntries(const QVariantList &tracks);
+
   private:
     void watchZone(ZonePlayer *zone);
     void recordSelectedItem(const QVariantMap &item);
@@ -53,6 +58,7 @@ class RecentlyPlayedModel : public QAbstractListModel
 
     Household   *m_household;
     QVariantList m_entries; // most-recent-first
+    bool         m_demo = false;
 };
 
 } // namespace RoomTunes

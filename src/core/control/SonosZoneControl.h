@@ -61,6 +61,17 @@ class SonosZoneControl
                        std::function<void(bool ok, int firstTrackNumberEnqueued)> callback);
     void removeAllTracksFromQueue(QObject *context, std::function<void(bool)> callback);
     void saveQueueAsSonosPlaylist(QObject *context, const QString &title, std::function<void(bool)> callback);
+    // Callbacks get the UPnP error ("800 ..." or the SOAP fault) on failure.
+    void addUriToSonosPlaylist(QObject *context, const QString &playlistId, const QString &uri,
+                               const QString &metaData, std::function<void(bool ok, QString error)> callback);
+    void createSonosPlaylist(QObject *context, const QString &title, const QString &uri, const QString &metaData,
+                             std::function<void(bool ok, QString error)> callback);
+    // On success, newUpdateId is the playlist's UpdateID after the change.
+    void reorderSonosPlaylist(QObject *context, const QString &playlistId, int updateId, const QString &trackList,
+                              const QString &newPositionList,
+                              std::function<void(bool ok, int newUpdateId, QString error)> callback);
+    void deleteSonosPlaylist(QObject *context, const QString &playlistId,
+                             std::function<void(bool ok, QString error)> callback);
     void addToSonosFavourites(QObject *context, const DidlItem &item, std::function<void(bool, QString)> callback);
     void removeFromSonosFavourites(QObject *context, const QString &objectId, std::function<void(bool)> callback);
     void removeTrackFromQueue(QObject *context, const QString &objectId, std::function<void(bool)> callback);
@@ -87,6 +98,8 @@ class SonosZoneControl
 
   private:
     QString roomName() const;
+    void    addUriToSonosPlaylistAt(QObject *context, const QString &playlistId, int updateId, const QString &uri,
+                                    const QString &metaData, std::function<void(bool, QString)> callback);
 
     AVTransport             &m_avTransport;
     RenderingControl        &m_renderingControl;

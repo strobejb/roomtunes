@@ -340,6 +340,18 @@ class ZonePlayer : public QObject
     Q_INVOKABLE void removeCurrentTrackFromSonosFavourites(const QString &objectId);
     Q_INVOKABLE void addItemToSonosFavourites(const QVariantMap &item);
     Q_INVOKABLE void removeItemFromSonosFavourites(const QVariantMap &item);
+    // Lists the household's Sonos playlists ("SQ:") as {id, title} maps;
+    // the answer arrives as sonosPlaylistsFetched().
+    Q_INVOKABLE void fetchSonosPlaylists();
+    // Appends a browse/search item (track or container) to an existing
+    // Sonos playlist, or makes a new playlist holding it. No-ops for items
+    // that can't be queued (streams).
+    Q_INVOKABLE bool canAddToSonosPlaylist(const QVariantMap &item) const;
+    Q_INVOKABLE void addItemToSonosPlaylist(const QVariantMap &item, const QString &playlistId,
+                                            const QString &playlistTitle);
+    Q_INVOKABLE void addItemToNewSonosPlaylist(const QVariantMap &item, const QString &title);
+    // Deletes a Sonos playlist ("SQ:<n>") from the household.
+    Q_INVOKABLE void deleteSonosPlaylist(const QString &playlistId, const QString &title);
 
     // Plays a browse/search result item (a QVariantMap in the shape
     // MusicService subclasses produce -- id/title/uri/upnpClass/didlId/
@@ -388,6 +400,15 @@ class ZonePlayer : public QObject
         std::function<void(bool ok, const QString &errorMessage, const QList<DidlItem> &items, int updateId)> callback,
         int startingIndex = 0, int requestedCount = 100);
 
+    // One page of a Sonos playlist's tracks ("SQ:<n>"), with its UpdateID.
+    void browseSonosPlaylist(
+        const QString                                                                                   &playlistId,
+        std::function<void(bool ok, const QString &errorMessage, const QList<DidlItem> &items, int updateId)> callback,
+        int startingIndex, int requestedCount);
+    void reorderSonosPlaylist(const QString &playlistId, int updateId, const QString &trackList,
+                              const QString &newPositionList,
+                              std::function<void(bool ok, int newUpdateId, QString error)> callback);
+
     // pull current volume/mute/transport/track state from the zone
     Q_INVOKABLE void refreshVolume();
     Q_INVOKABLE void refreshMute();
@@ -427,6 +448,11 @@ class ZonePlayer : public QObject
     void queueChanged();
     void sonosFavouriteAdded(const QString &objectId);
     void sonosFavouriteStatus(bool isFavourite, const QString &objectId);
+    void sonosPlaylistsFetched(bool ok, const QVariantList &playlists);
+    void sonosPlaylistDeleted(const QString &playlistId);
+    // A short result message for a user action on the household's lists
+    // (favourites, playlists) -- shown as Main.qml's notice pill.
+    void noticePosted(const QString &text, bool isError);
 
   private:
     void    setPlayState(PlayState state);
@@ -434,6 +460,7 @@ class ZonePlayer : public QObject
     void    setCrossfadeState(bool enabled, bool known = true);
     void    setCurrentTrack(MediaItem *track);
     void    checkCurrentTrackFavouriteStatus();
+    void    fetchSonosPlaylistsPage(int startingIndex, QVariantList playlists);
     void    refreshAccentColor(const QString &imageUrl);
     void    refreshPositionInfo();
     void    setPosition(int positionSeconds, int durationSeconds);

@@ -48,6 +48,10 @@ class DemoMode : public QObject
     static QString scenarioPath(const QString &requested = QString());
     static bool    loadScenario(const QString &path, DemoScenario *scenario, QString *errorMessage);
 
+  signals:
+    // The scenario's recentlyPlayed tracks, once loaded.
+    void recentlyPlayedLoaded(const QVariantList &tracks);
+
   private:
     using BrowseCallback = std::function<void(bool ok, const QVariantList &items)>;
 
@@ -55,6 +59,7 @@ class DemoMode : public QObject
     void loadSourcesWhenReady();
     void loadPlaylist(DemoSpeaker *speaker, const DemoRoom &room);
     void loadFavourite(DemoSpeaker *speaker, const DemoRoom &room);
+    void loadRecentlyPlayed();
     void applyTracks(DemoSpeaker *speaker, const DemoRoom &room, const QVariantList &items);
     void browse(MusicService *service, const QVariant &target, BrowseCallback callback);
 

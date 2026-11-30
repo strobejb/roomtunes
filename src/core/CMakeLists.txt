@@ -58,6 +58,8 @@ qt_add_library(roomtunes_core STATIC
     models/GroupedZoneModel.cpp
     models/QueueModel.h
     models/QueueModel.cpp
+    models/SonosPlaylistModel.h
+    models/SonosPlaylistModel.cpp
     models/MusicServiceListModel.h
     models/MusicServiceListModel.cpp
     models/RecentlyPlayedModel.h

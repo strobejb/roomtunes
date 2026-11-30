@@ -538,6 +538,15 @@ QVariantList parseMetadataBody(const SoapResponse &response, int smapiId, int se
     return {};
 }
 
+// The <total> of a getMetadata/search result: how many items the whole
+// folder holds, however few came back in this page. -1 if absent.
+int metadataTotal(const QByteArray &body)
+{
+    static const QRegularExpression totalRe(QStringLiteral("<(?:[A-Za-z0-9_]+:)?total>\\s*(\\d+)\\s*</"));
+    const QRegularExpressionMatch match = totalRe.match(QString::fromUtf8(body));
+    return match.hasMatch() ? match.captured(1).toInt() : -1;
+}
+
 } // namespace
 
 SmapiService::SmapiService(Household *household, int serviceId, int smapiId, const QString &serviceUri,
@@ -642,10 +651,52 @@ void SmapiService::doBrowse(const QString &objectId, ResultCallback callback)
 
 void SmapiService::browseViaSoap(const QString &objectId, const QString &requestDescription, ResultCallback callback)
 {
-    auto reissue = [this, objectId]() {
-        return m_smapi.getMetadata(objectId, 0, 100);
+    browseViaSoapFrom(objectId, requestDescription, 0, {}, std::move(callback));
+}
+
+// getMetadata returns one page per call -- and services pick their own
+// page size (Spotify sends far fewer than asked for) -- so a folder is
+// fetched page by page, from wherever the last page ended, until the
+// result's <total> is reached.
+void SmapiService::browseViaSoapFrom(const QString &objectId, const QString &requestDescription, int index,
+                                     QVariantList collected, ResultCallback callback)
+{
+    constexpr int pageSize = 100;
+    // Upper bound in case a service misreports its total.
+    constexpr int maxItems = 10000;
+
+    auto total   = std::make_shared<int>(-1);
+    auto reissue = [this, objectId, index]() {
+        return m_smapi.getMetadata(objectId, index, pageSize);
     };
-    runMetadataRequest(reissue(), requestDescription, callback, reissue);
+    runMetadataRequest(
+        reissue(), requestDescription,
+        [this, objectId, requestDescription, index, collected, callback, total](
+            bool ok, const QString &errorMessage, const QVariantList &items) mutable {
+            if (!ok)
+            {
+                // A later page failing still leaves the earlier ones worth showing.
+                if (collected.isEmpty())
+                    callback(false, errorMessage, {});
+                else
+                    callback(true, QString(), collected);
+                return;
+            }
+
+            collected.append(items);
+            const int next = index + items.size();
+            QLOG() << title() << requestDescription << "page: index=" << index << "got=" << items.size()
+                   << "total=" << *total << "collected=" << collected.size();
+            // Without a total, only a full page suggests there's more.
+            const bool more = *total >= 0 ? next < *total : items.size() >= pageSize;
+            if (!more || items.isEmpty() || collected.size() >= maxItems)
+            {
+                callback(true, QString(), collected);
+                return;
+            }
+            browseViaSoapFrom(objectId, requestDescription, next, std::move(collected), callback);
+        },
+        reissue, /*isRetry=*/false, [total](int value) { *total = value; });
 }
 
 void SmapiService::doSearch(const QString &category, const QString &term, ResultCallback callback)
@@ -1052,7 +1103,8 @@ void SmapiService::refreshAuthTokenForManifestBrowse(ResultCallback callback, st
 }
 
 void SmapiService::runMetadataRequest(QNetworkReply *reply, const QString &requestDescription, ResultCallback callback,
-                                      std::function<QNetworkReply *()> reissue, bool isRetry)
+                                      std::function<QNetworkReply *()> reissue, bool isRetry,
+                                      std::function<void(int)> onTotal)
 {
     if (!reply)
     {
@@ -1060,7 +1112,8 @@ void SmapiService::runMetadataRequest(QNetworkReply *reply, const QString &reque
         return;
     }
 
-    connect(reply, &QNetworkReply::finished, this, [this, reply, requestDescription, callback, reissue, isRetry]() {
+    connect(reply, &QNetworkReply::finished, this,
+            [this, reply, requestDescription, callback, reissue, isRetry, onTotal]() {
         SoapResponse response(reply);
         reply->deleteLater();
 
@@ -1085,7 +1138,7 @@ void SmapiService::runMetadataRequest(QNetworkReply *reply, const QString &reque
                 m_key   = response.refreshedPrivateKey();
                 persistDeviceLinkToken(m_household->serviceDeviceSerial(), m_token, m_key, m_household->householdId());
                 applyStoredCredentials();
-                runMetadataRequest(reissue(), requestDescription, callback, reissue, /*isRetry=*/true);
+                runMetadataRequest(reissue(), requestDescription, callback, reissue, /*isRetry=*/true, onTotal);
                 return;
             }
 
@@ -1151,6 +1204,8 @@ void SmapiService::runMetadataRequest(QNetworkReply *reply, const QString &reque
             QWARN() << title() << requestDescription << "SMAPIXML:" << compactXmlForLog(body);
         }
         QLOG() << title() << requestDescription << "OK," << items.size() << "item(s)";
+        if (onTotal)
+            onTotal(metadataTotal(response.rawBody()));
         callback(true, QString(), items);
     });
 }

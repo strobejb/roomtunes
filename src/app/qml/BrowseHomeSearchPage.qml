@@ -51,15 +51,54 @@ Item {
     }
 
     function favouriteActionText(item) {
-        return isSonosFavourite(item) ? qsTr("Remove from Favourites") : qsTr("Favourite")
+        return isSonosFavourite(item) ? qsTr("Remove from Sonos Favourites") : qsTr("Save to Sonos Favourites")
+    }
+
+    // A Sonos playlist itself ("SQ:12"), not a track inside one.
+    function isSonosPlaylist(item) {
+        return item && /^SQ:\d+$/.test(String(item.id || ""))
+    }
+
+    function openPlaylistEditor(item) {
+        root.stack.pushPlaylistEditor({
+            playlistId: item.id,
+            title: item.title || "",
+            sourcePage: root
+        })
     }
 
     function rowMenuItems(item) {
-        const favouriteAction = root.favouriteActionText(item)
+        const sonosActions = [root.favouriteActionText(item)]
+        if (root.isSonosPlaylist(item))
+            sonosActions.push(qsTr("Edit Playlist"), qsTr("Delete Playlist"))
+        if (item && root.zone && root.zone.canAddToSonosPlaylist(item))
+            sonosActions.push(qsTr("Add to Sonos Playlist"))
         if (!item || !item.uri)
-            return [favouriteAction]
-        return [favouriteAction, "-", qsTr("Play Now"), qsTr("Play Next"),
-                qsTr("Add to End of Queue"), qsTr("Replace Queue")]
+            return sonosActions
+        return sonosActions.concat(["-", qsTr("Play Now"), qsTr("Play Next"),
+                                    qsTr("Add to End of Queue"), qsTr("Replace Queue")])
+    }
+
+    SonosPlaylistPicker {
+        id: playlistPicker
+    }
+
+    ConfirmDialog {
+        id: deletePlaylistDialog
+        property var playlist: ({})
+        function openFor(item) {
+            playlist = item
+            open()
+        }
+        title: qsTr("Delete Playlist?")
+        message: qsTr("%1 will be removed from your Sonos system. This can't be undone.")
+                 .arg(String(playlist.title || ""))
+        confirmText: qsTr("Delete")
+        destructive: true
+        onConfirmed: {
+            if (root.zone)
+                root.zone.deleteSonosPlaylist(playlist.id, String(playlist.title || ""))
+        }
     }
 
     ActionMenu {
@@ -70,12 +109,24 @@ Item {
         onItemClicked: (text) => {
             if (!root.zone)
                 return
-            if (text === qsTr("Favourite")) {
+            if (text === qsTr("Save to Sonos Favourites")) {
                 root.zone.addItemToSonosFavourites(rowMenu.currentItem)
                 return
             }
-            if (text === qsTr("Remove from Favourites")) {
+            if (text === qsTr("Remove from Sonos Favourites")) {
                 root.zone.removeItemFromSonosFavourites(rowMenu.currentItem)
+                return
+            }
+            if (text === qsTr("Delete Playlist")) {
+                deletePlaylistDialog.openFor(rowMenu.currentItem)
+                return
+            }
+            if (text === qsTr("Edit Playlist")) {
+                root.openPlaylistEditor(rowMenu.currentItem)
+                return
+            }
+            if (text === qsTr("Add to Sonos Playlist")) {
+                playlistPicker.openFor(root.zone, rowMenu.currentItem)
                 return
             }
             if (!rowMenu.currentItem.uri)

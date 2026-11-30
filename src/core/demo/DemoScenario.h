@@ -42,6 +42,11 @@ struct DemoScenario
     QList<DemoRoom> rooms;
     QStringList     services;              // service titles to show, in order; empty = all
     QString         selected;              // room selected at startup
+    // Browse home's Recently Played: the tracks of this Sonos playlist or
+    // Sonos favourite (e.g. a Spotify playlist saved to My Sonos). Empty =
+    // an empty list; demo mode never shows the real history.
+    QString recentlyPlayedPlaylist;
+    QString recentlyPlayedFavourite;
     bool            freezePosition = true; // elapsed time stays put for stable captures
 
     static DemoScenario fromJson(const QByteArray &json, QString *errorMessage = nullptr);

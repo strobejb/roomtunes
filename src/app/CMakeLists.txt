@@ -71,6 +71,11 @@ qt_add_qml_module(RoomTunes
         qml/ZoneVolumeControl.qml
         qml/QueuePanel.qml
         qml/NewPlaylistDialog.qml
+        qml/SonosPlaylistPicker.qml
+        qml/NoticePill.qml
+        qml/SonosPlaylistEditPage.qml
+        qml/ConfirmDialog.qml
+        qml/ZonePickerMenu.qml
         qml/QueueCompact.qml
         qml/MusicServiceRow.qml
         qml/BrowseHome.qml
