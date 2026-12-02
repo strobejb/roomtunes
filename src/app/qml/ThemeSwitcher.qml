@@ -9,7 +9,7 @@ import QtQuick.Shapes
 //   main:     style switcher (Follow System / Light / Dark swatch
 //             circles), Zoom row ([-] 120% [+], same as Ctrl+wheel /
 //             Ctrl+=/-; click the % to reset), "Theme (current) ›",
-//             "About".
+//             "About", "Quit".
 //   palettes: "‹ Theme" back row, then the palette list (built-in
 //             Default plus one row per *.palette file from PaletteStore)
 //             and "Open Palettes Folder…".
@@ -377,6 +377,12 @@ Item {
         MenuRow {
             label: qsTr("About Room Tunes")
             onClicked: root.aboutRequested()
+        }
+
+        MenuRow {
+            label: qsTr("Quit")
+            value: qsTr("Ctrl+Q")
+            onClicked: Qt.quit()
         }
     }
 

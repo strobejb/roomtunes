@@ -236,6 +236,11 @@ ApplicationWindow {
         onActivated: appSettings.stepUiZoom(-1)
     }
     Shortcut {
+        sequence: "Ctrl+Q"
+        context: Qt.ApplicationShortcut
+        onActivated: Qt.quit()
+    }
+    Shortcut {
         sequence: "Ctrl+0"
         onActivated: appSettings.stepUiZoom(0)
     }

@@ -35,8 +35,9 @@ accent-hover=#A6DDE3
 accent-pressed=#8ACFD7
 
 [dark]
-window=#241F29
-base=#2C2632
+# Background is the original panel plum; panels a lighter step of it.
+window=#2C2632
+base=#3A3342
 text=#FFE5CD
 highlight=#74DFC4
 positive=#AFD686

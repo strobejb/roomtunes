@@ -6,7 +6,7 @@ repo_root="$(cd -- "${script_dir}/.." && pwd)"
 
 build_dir="${1:-${repo_root}/build/Desktop_Qt_6_10_2-Debug}"
 binary="${build_dir}/roomtunes"
-icon_source="${repo_root}/src/app/resources/icons/app.png"
+icon_source="${repo_root}/src/app/resources/icons/app.svg"
 
 if [[ ! -x "${binary}" ]]; then
     echo "RoomTunes binary not found or not executable: ${binary}" >&2
@@ -20,9 +20,9 @@ if [[ ! -f "${icon_source}" ]]; then
 fi
 
 applications_dir="${XDG_DATA_HOME:-${HOME}/.local/share}/applications"
-icons_dir="${XDG_DATA_HOME:-${HOME}/.local/share}/icons/hicolor/256x256/apps"
+icons_dir="${XDG_DATA_HOME:-${HOME}/.local/share}/icons/hicolor/scalable/apps"
 desktop_file="${applications_dir}/roomtunes.desktop"
-icon_file="${icons_dir}/roomtunes.png"
+icon_file="${icons_dir}/roomtunes.svg"
 
 mkdir -p "${applications_dir}" "${icons_dir}"
 cp "${icon_source}" "${icon_file}"

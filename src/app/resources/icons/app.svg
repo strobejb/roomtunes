@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1254" height="1254" viewBox="0 0 1254 1254" role="img" aria-labelledby="title desc">
+  <title id="title">RoomTunes icon with 45-degree purple shadow</title>
+  <desc id="desc">An editable warm-white RoomTunes house and musical note on a pink rounded tile, casting an aubergine-to-purple shadow toward the bottom-right.</desc>
+
+  <defs>
+    <clipPath id="rounded-tile-boundary">
+      <rect x="64" y="64" width="1126" height="1126" rx="238"/>
+    </clipPath>
+
+    <linearGradient id="pink-tile" x1="102" y1="96" x2="1155" y2="1166" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FF667F"/>
+      <stop offset="0.42" stop-color="#FF268B"/>
+      <stop offset="0.73" stop-color="#F000A8"/>
+      <stop offset="1" stop-color="#D100B7"/>
+    </linearGradient>
+
+    <linearGradient id="purple-shadow" x1="475" y1="410" x2="1170" y2="1135" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3F0D4F"/>
+      <stop offset="0.42" stop-color="#54106E"/>
+      <stop offset="0.72" stop-color="#6D168F"/>
+      <stop offset="1" stop-color="#8E2BDF"/>
+    </linearGradient>
+
+    <linearGradient id="plain-mark" x1="326" y1="235" x2="905" y2="1018" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.67" stop-color="#FFF9FC"/>
+      <stop offset="1" stop-color="#FFEFF9"/>
+    </linearGradient>
+
+    <linearGradient id="pink-note-head" x1="435" y1="745" x2="695" y2="1005" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FF438B"/>
+      <stop offset="0.55" stop-color="#FF168F"/>
+      <stop offset="1" stop-color="#ED00A9"/>
+    </linearGradient>
+  </defs>
+
+  <rect id="rounded-square-tile" x="64" y="64" width="1126" height="1126" rx="238" fill="url(#pink-tile)"/>
+
+  <path id="upper-left-light" fill="#FFB09D" opacity="0.18"
+        d="M302,79
+           C176,79 79,176 79,302
+           L79,650
+           C137,451 273,250 506,79 Z"/>
+
+  <!-- The complete mark and its shadow are enlarged together around the badge centre. -->
+  <g id="rounded-tile-crop" clip-path="url(#rounded-tile-boundary)">
+  <g id="tighter-icon-spacing"
+     transform="translate(627 627) scale(1.08) translate(-627 -627)">
+
+  <!-- Separate, directly editable pieces form the continuous 45-degree shadow. -->
+  <g id="projected-purple-shadow" fill="url(#purple-shadow)">
+    <path id="roof-shadow"
+          d="M627,243
+             L1016,584
+             C1022,589 1025,597 1025,604
+             L1190,769
+             L1190,806
+             L727,343 Z"/>
+
+    <!-- Completes the projection between the outer and inner roof edges. -->
+    <path id="roof-shadow-bridge"
+          d="M1025,604
+             L1190,769
+             L1190,868
+             L937,615 Z"/>
+
+    <path id="right-wall-and-base-shadow"
+          d="M946,689
+             L1190,933
+             L1190,952
+             C1190,1083 1083,1190 952,1190
+             L556,1190
+             L360,994
+             L893,994
+             C925,994 946,970 946,940 Z"/>
+
+    <path id="left-eave-shadow"
+          d="M244,615 L307,615 L882,1190 L819,1190 Z"/>
+
+    <path id="inner-roof-shadow"
+          d="M634,379
+             C695,483 808,615 937,615
+             L1190,868
+             L1190,935 Z"/>
+
+    <path id="inner-stem-shadow"
+          d="M634,379
+             L634,703
+             L1082,1151
+             C1147,1110 1190,1036 1190,952
+             L1190,935 Z"/>
+
+    <path id="note-head-inner-shadow"
+          d="M456,729
+             C500,685 568,679 620,706
+             C664,729 689,774 688,821
+             C687,878 650,927 596,946
+             C637,905 655,854 642,807
+             C625,749 554,710 456,729 Z"/>
+  </g>
+
+  <path id="roomtunes-mark" fill="url(#plain-mark)" transform="translate(112.86 112.86) scale(.82)"
+        d="M160,612
+           C149,612 143,604 143,593
+           C143,585 146,579 153,574
+           L612,159
+           C620,152 624,153 627,153
+           C630,153 634,152 642,159
+           L1101,574
+           C1108,579 1111,585 1111,593
+           C1111,604 1105,612 1094,612
+           L1005,612
+           C848,612 710,451 635,324
+           L635,720
+           C612,704 585,695 555,695
+           C466,695 395,764 395,850
+           C395,936 462,1005 545,1005
+           C628,1005 695,936 695,850
+           L695,519
+           C718,568 763,646 824,681
+           C876,711 951,703 1016,703
+           L1016,1009
+           C1016,1046 990,1075 951,1075
+           L302,1075
+           C263,1075 237,1046 237,1009
+           L237,612 Z"/>
+
+  <!-- The complete note is a solid editable purple shape. -->
+  <path id="solid-purple-musical-note" fill="url(#purple-shadow)" transform="translate(112.86 112.86) scale(.82)"
+        d="M1005,612
+           C848,612 710,451 635,324
+           L635,720
+           C612,704 585,695 555,695
+           C466,695 395,764 395,850
+           C395,936 462,1005 545,1005
+           C628,1005 695,936 695,850
+           L695,519
+           C718,568 763,646 824,681
+           C876,711 951,703 1016,703
+           L1016,612 Z"/>
+
+  <!-- Inset down and right so the purple beneath remains as a top-left crescent. -->
+  <ellipse id="pink-note-head" cx="573" cy="883" rx="122" ry="122"
+           fill="url(#pink-note-head)" transform="translate(112.86 112.86) scale(.82)"/>
+  </g>
+  </g>
+</svg>
