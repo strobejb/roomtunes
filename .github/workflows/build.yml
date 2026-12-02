@@ -142,6 +142,7 @@ jobs:
 
   build-macos:
     runs-on: macos-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -172,8 +173,12 @@ jobs:
       - name: Configure
         run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
 
+      # Capped: a bare --parallel is an unbounded make -j on macOS, and
+      # the QML compiler output (each file compiled twice for the
+      # universal build) runs the 7 GB runner out of memory -- it then
+      # swaps itself to a standstill instead of failing.
       - name: Build
-        run: cmake --build build --parallel
+        run: cmake --build build --parallel 3
 
       - name: Test
         run: ctest --test-dir build --output-on-failure
