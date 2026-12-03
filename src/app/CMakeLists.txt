@@ -76,6 +76,7 @@ qt_add_qml_module(RoomTunes
         qml/SonosPlaylistEditPage.qml
         qml/ConfirmDialog.qml
         qml/ZonePickerMenu.qml
+        qml/MacMenuBar.qml
         qml/QueueCompact.qml
         qml/MusicServiceRow.qml
         qml/BrowseHome.qml

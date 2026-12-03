@@ -22,9 +22,10 @@ ApplicationWindow {
     // frameless and RoomTunes draws its own chrome instead.
     //
     // macOS keeps the native window too -- frame, rounded corners, shadow,
-    // edge resizing and the traffic-light buttons -- but extends the content
-    // up under the (transparent) title bar, so TitleBar.qml draws in that
-    // space and only leaves room for the traffic lights on its left.
+    // edge resizing, the traffic lights and the window title -- but extends
+    // the content up under the (transparent) title bar, so the window is
+    // one colour top to bottom and TitleBar.qml draws its ☰ button in that
+    // strip, at the right (the left is the traffic lights and title).
     flags: PlatformChrome.isWindows
            ? Qt.Window
            : PlatformChrome.isMac
@@ -35,8 +36,7 @@ ApplicationWindow {
     // Since Qt 6.9 ApplicationWindow pads its content inside the window's
     // safe area by default. On macOS, with ExpandedClientAreaHint, that's
     // the whole native title bar strip, which pushed TitleBar.qml down
-    // below the traffic lights. The content has to start at the very top;
-    // TitleBar.qml keeps clear of the traffic lights itself.
+    // below it. The content has to start at the very top.
     topPadding: 0
     leftPadding: 0
     rightPadding: 0
@@ -245,6 +245,22 @@ ApplicationWindow {
         sequences: [StandardKey.ZoomOut]
         onActivated: appSettings.stepUiZoom(-1)
     }
+    // macOS: the native menu bar too (About, Quit, and a View menu with
+    // the same settings as TitleBar's ☰ menu), as Mac apps are expected
+    // to have.
+    Loader {
+        active: PlatformChrome.isMac
+        sourceComponent: MacMenuBar {
+            onAboutRequested: macAboutDialog.open()
+        }
+        // Set here, not as "window: window" in the component above --
+        // there "window" would be the menu bar's own property.
+        onLoaded: item.window = window
+    }
+    AboutDialog {
+        id: macAboutDialog
+    }
+
     Shortcut {
         sequence: "Ctrl+Q"
         context: Qt.ApplicationShortcut

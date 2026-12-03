@@ -16,19 +16,15 @@ Item {
     // the Now Playing column's center instead.
     property real centerX: width / 2
 
-    // Header-bar style (menu button on the left, symbolic icons): Linux and
-    // macOS. On macOS the native traffic lights sit at the bar's top-left,
-    // so the menu button moves right of them (SafeArea reports how much
-    // room they take, already in this item's zoomed coordinates; the
-    // fallback covers a Qt that reports none) and no window buttons are
-    // drawn. The bar is also shorter there, near the native title bar
-    // height, so the traffic lights line up with its contents.
+    // Header-bar style (menu button, symbolic icons): Linux and macOS.
+    // On macOS this bar sits in the native title bar's (transparent)
+    // strip: the traffic lights and the window title are macOS's own, at
+    // the top-left, so no window buttons or title are drawn here and the
+    // menu button moves to the right-hand end. The bar is also shorter
+    // there, near the native title bar height, so it lines up with them.
     readonly property bool linuxHeaderBar: !PlatformChrome.isWindows
     readonly property var linuxWindowButtons: configuredWindowButtons()
     readonly property int buttonEdgePadding: linuxHeaderBar ? 6 : 0
-    readonly property real trafficLightsInset: PlatformChrome.isMac
-        ? Math.max(SafeArea.margins.left, 72 / UiScale.zoom) + 4
-        : 0
 
     implicitHeight: PlatformChrome.isMac ? 32 : (linuxHeaderBar ? 46 : 40)
 
@@ -76,30 +72,16 @@ Item {
         spacing: 0
 
         // App menu button -- opens the app menu (style switcher, zoom,
-        // palettes and About; see ThemeSwitcher.qml).
+        // palettes and About; see ThemeSwitcher.qml). At the left, except
+        // on macOS: macMenuButton below.
         WindowButton {
             id: menuButton
-            Layout.leftMargin: PlatformChrome.isMac ? titleBar.trafficLightsInset : titleBar.buttonEdgePadding
+            visible: !PlatformChrome.isMac
+            Layout.leftMargin: titleBar.buttonEdgePadding
             glyph: "☰"
             glyphPixelSize: titleBar.linuxHeaderBar ? 20 : 11
             linuxHeaderBar: titleBar.linuxHeaderBar
             onClicked: appMenu.open()
-
-            ActionMenu {
-                id: appMenu
-                x: 0
-                y: menuButton.height + 6
-                headerComponent: ThemeSwitcher {
-                    onAboutRequested: {
-                        appMenu.close()
-                        aboutDialog.open()
-                    }
-                }
-            }
-
-            AboutDialog {
-                id: aboutDialog
-            }
         }
 
         // Repeater delegates directly as RowLayout children (not wrapped in
@@ -125,9 +107,9 @@ Item {
             Layout.fillHeight: true
             acceptedButtons: Qt.LeftButton
 
-            // Set when startSystemMove() isn't available (it can refuse on
-            // macOS): the window is then moved by hand, following the
-            // pointer from where it was pressed.
+            // Set when startSystemMove() isn't available: the window is
+            // then moved by hand, following the pointer from where it was
+            // pressed.
             property bool manualMove: false
             property point pressGlobal
             property point pressWindowPos
@@ -168,6 +150,38 @@ Item {
                 onClicked: titleBar.activate(modelData)
             }
         }
+
+        // macOS: the app menu button at the right-hand end -- the left is
+        // taken by the traffic lights and macOS's own window title.
+        WindowButton {
+            id: macMenuButton
+            visible: PlatformChrome.isMac
+            Layout.rightMargin: 8
+            glyph: "☰"
+            glyphPixelSize: 20
+            linuxHeaderBar: true
+            onClicked: appMenu.open()
+        }
+    }
+
+    // The app menu, opened by whichever menu button is showing. Below that
+    // button, and lined up with its outer edge so it stays in the window:
+    // left-aligned under the left button, right-aligned under macOS's.
+    ActionMenu {
+        id: appMenu
+        parent: PlatformChrome.isMac ? macMenuButton : menuButton
+        x: PlatformChrome.isMac ? parent.width - width : 0
+        y: parent.height + 6
+        headerComponent: ThemeSwitcher {
+            onAboutRequested: {
+                appMenu.close()
+                aboutDialog.open()
+            }
+        }
+    }
+
+    AboutDialog {
+        id: aboutDialog
     }
 
     // Centered on titleBar.centerX, not just on dragArea's leftover space
@@ -176,7 +190,9 @@ Item {
     // same as the Now Playing column's midpoint when the side columns are
     // different widths. A plain Text with no MouseArea doesn't intercept
     // drag/click input, so it can sit on top of the RowLayout unattached.
+    // Not on macOS, which draws its own window title.
     Text {
+        visible: !PlatformChrome.isMac
         x: titleBar.centerX - width / 2
         anchors.verticalCenter: parent.verticalCenter
         text: titleBar.titleText
