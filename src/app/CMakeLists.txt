@@ -1,4 +1,4 @@
-find_package(Qt6 REQUIRED COMPONENTS Quick QuickControls2 Svg)
+find_package(Qt6 REQUIRED COMPONENTS Quick QuickControls2 Svg GuiPrivate)
 
 qt_standard_project_setup()
 
@@ -20,6 +20,8 @@ qt_add_executable(RoomTunes
     desktop/chrome/PlatformChrome.cpp
     desktop/chrome/WindowsChrome.h
     desktop/chrome/WindowsChrome.cpp
+    desktop/zoom/UiZoom.h
+    desktop/zoom/UiZoom.cpp
 )
 
 target_include_directories(RoomTunes PRIVATE
@@ -168,7 +170,8 @@ qt_add_qml_module(RoomTunes
         resources/demo/demo.json
 )
 
-target_link_libraries(RoomTunes PRIVATE Qt6::Quick Qt6::QuickControls2 Qt6::Svg roomtunes_core)
+# GuiPrivate: UiZoom.cpp sets Qt's high-DPI scale factor at runtime.
+target_link_libraries(RoomTunes PRIVATE Qt6::Quick Qt6::QuickControls2 Qt6::Svg Qt6::GuiPrivate roomtunes_core)
 
 if(WIN32)
     target_link_libraries(RoomTunes PRIVATE dwmapi)

@@ -13,6 +13,7 @@
 #include "demo/DemoMode.h"
 #include "desktop/chrome/PlatformChrome.h"
 #include "desktop/chrome/WindowsChrome.h"
+#include "desktop/zoom/UiZoom.h"
 #include "models/GroupedZoneModel.h"
 #include "models/MusicServiceListModel.h"
 #include "models/QueueModel.h"
@@ -99,13 +100,14 @@ int main(int argc, char *argv[])
 
     household.startDiscovery();
 
-    // Ctrl+wheel zoom (see UiScale.zoom), plus RoundedImage's own render
-    // resolution, which has to follow the zoom from C++.
+    // Whole-UI zoom: Ctrl+wheel here, applied as the windows' device pixel
+    // ratio (see UiZoom.h) -- set before the window exists, so it opens
+    // at the saved zoom.
     ZoomWheelFilter zoomWheelFilter(&appSettings);
     app.installEventFilter(&zoomWheelFilter);
-    RoundedImage::setRenderZoom(appSettings.uiZoom());
+    UiZoom::apply(appSettings.uiZoom());
     QObject::connect(&appSettings, &AppSettings::uiZoomChanged, &app,
-                     [&appSettings]() { RoundedImage::setRenderZoom(appSettings.uiZoom()); });
+                     [&appSettings]() { UiZoom::apply(appSettings.uiZoom()); });
 
     PlatformChrome platformChrome;
     QueueModel     queueModel;

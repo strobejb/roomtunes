@@ -169,28 +169,27 @@ ApplicationWindow {
     // sluggish again, reintroduce a Timer here: restart it from an
     // onWidthChanged handler and only write windowWidth to both
     // singletons once it fires, instead of writing directly below.
+    //
+    // window.width is in zoomed units (the zoom is part of the device pixel
+    // ratio -- see UiZoom.h), so it's multiplied back up: zooming in
+    // shouldn't also shrink the headline text back down.
     Binding {
         target: UiScale
         property: "windowWidth"
-        value: window.width
+        value: window.width * appSettings.uiZoom
     }
 
-    // Unlike UiScale.windowWidth above (real pixels, so zooming in
-    // doesn't also shrink the headline text back down), Browse sizes from
-    // the zoomed width: zooming in leaves room for fewer tiles across.
+    // Unlike UiScale.windowWidth above, Browse sizes from the zoomed width:
+    // zooming in leaves room for fewer tiles across.
     Binding {
         target: BrowseGrid
         property: "windowWidth"
         value: window.width / UiScale.zoom
     }
 
-    // Whole-UI zoom -- see UiScale.zoom, zoomRoot and the overlay
-    // Binding below, and ZoomWheelFilter.cpp for Ctrl+wheel.
-    Binding {
-        target: UiScale
-        property: "zoom"
-        value: appSettings.uiZoom
-    }
+    // Whole-UI zoom: applied by UiZoom.cpp as the window's device pixel
+    // ratio, so UiScale.zoom stays 1 and the zoom transforms below (zoomRoot,
+    // the overlay, the drag layer) are no-ops.
     Binding {
         target: UiScale
         property: "devicePixelRatio"

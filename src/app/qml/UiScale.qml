@@ -31,11 +31,12 @@ QtObject {
     // readable/usable.
     readonly property real factor: Math.max(minFactor, Math.min(1.0, windowWidth / 1100))
 
-    // Whole-UI zoom (Ctrl+wheel, Ctrl+=/-/0), bound by Main.qml to
-    // appSettings.uiZoom. Unlike factor above, this isn't read per item:
-    // Main.qml lays its content out at window size / zoom and then draws
-    // it scaled back up by zoom, so text, art, buttons, spacing and the
-    // Browse grid's column count all follow from that one transform.
+    // Always 1 now. The whole-UI zoom (Ctrl+wheel, Ctrl+=/-/0) used to be a
+    // scale transform driven by this, which left text slightly soft; it's
+    // now applied as the windows' device pixel ratio instead (UiZoom.cpp),
+    // so Qt renders everything at the zoomed resolution and none of the
+    // code reading this needs to compensate. Kept at 1 while that change
+    // settles; the transform code that reads it can then go.
     property real zoom: 1.0
 
     // Main.qml binds this to the window's device pixel ratio.
