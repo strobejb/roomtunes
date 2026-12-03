@@ -32,6 +32,16 @@ ApplicationWindow {
              : (Qt.Window | Qt.FramelessWindowHint)
     color: PlatformChrome.isWindows || PlatformChrome.isMac ? Theme.windowBackground : "transparent"
 
+    // Since Qt 6.9 ApplicationWindow pads its content inside the window's
+    // safe area by default. On macOS, with ExpandedClientAreaHint, that's
+    // the whole native title bar strip, which pushed TitleBar.qml down
+    // below the traffic lights. The content has to start at the very top;
+    // TitleBar.qml keeps clear of the traffic lights itself.
+    topPadding: 0
+    leftPadding: 0
+    rightPadding: 0
+    bottomPadding: 0
+
     readonly property bool maximizedOrFullScreen:
         visibility === Window.Maximized || visibility === Window.FullScreen
 

@@ -125,10 +125,32 @@ Item {
             Layout.fillHeight: true
             acceptedButtons: Qt.LeftButton
 
+            // Set when startSystemMove() isn't available (it can refuse on
+            // macOS): the window is then moved by hand, following the
+            // pointer from where it was pressed.
+            property bool manualMove: false
+            property point pressGlobal
+            property point pressWindowPos
+
             onPressed: (mouse) => {
-                if (mouse.button === Qt.LeftButton && titleBar.appWindow)
-                    titleBar.appWindow.startSystemMove()
+                manualMove = false
+                if (mouse.button !== Qt.LeftButton || !titleBar.appWindow)
+                    return
+                if (!titleBar.appWindow.startSystemMove()) {
+                    manualMove = true
+                    pressGlobal = dragArea.mapToGlobal(mouse.x, mouse.y)
+                    pressWindowPos = Qt.point(titleBar.appWindow.x, titleBar.appWindow.y)
+                }
             }
+            onPositionChanged: (mouse) => {
+                if (!manualMove || !titleBar.appWindow)
+                    return
+                var p = dragArea.mapToGlobal(mouse.x, mouse.y)
+                titleBar.appWindow.x = pressWindowPos.x + (p.x - pressGlobal.x)
+                titleBar.appWindow.y = pressWindowPos.y + (p.y - pressGlobal.y)
+            }
+            onReleased: manualMove = false
+            onCanceled: manualMove = false
             onDoubleClicked: titleBar.toggleMaximize()
         }
 
