@@ -80,13 +80,9 @@ ApplicationWindow {
     // visible binding below) once it would otherwise need to shrink to
     // that floor, so the true achievable minimum never actually needs
     // zonesColumn's floor accounted for.
-    //
-    // Everything except shadowMargin is in zoomed (logical) units -- see
-    // zoomRoot below -- so it's multiplied back up to real window pixels.
-    minimumWidth: Math.ceil((nowPlaying.minimumCompactWidth + BrowseGrid.minimumColumnWidth
-                             + 20 // RowLayout spacing -- one gap, between 2 columns, once Zones is hidden
-                             + 20 * 2) // RowLayout Layout.margins (left + right)
-                            * UiScale.zoom)
+    minimumWidth: Math.ceil(nowPlaying.minimumCompactWidth + BrowseGrid.minimumColumnWidth
+                            + 20 // RowLayout spacing -- one gap, between 2 columns, once Zones is hidden
+                            + 20 * 2) // RowLayout Layout.margins (left + right)
                   + shadowMargin * 2
 
     // Vertical counterpart of minimumWidth: title bar, Now Playing at its
@@ -97,13 +93,12 @@ ApplicationWindow {
     // Queue being pushed off the bottom edge. Uses the collapsed compact
     // picker height (44), not its live one, so expanding it can't resize
     // the window.
-    minimumHeight: Math.ceil((titleBar.implicitHeight
-                              + 20 * 2 // contentRow Layout.margins (top + bottom)
-                              + nowPlaying.preferredHeight
-                              + (zonesColumn.visible ? 0 : 44 + 20) // compact zone picker + its spacing
-                              + 20 // spacing above the Queue
-                              + queuePanel.Layout.minimumHeight)
-                             * UiScale.zoom)
+    minimumHeight: Math.ceil(titleBar.implicitHeight
+                             + 20 * 2 // contentRow Layout.margins (top + bottom)
+                             + nowPlaying.preferredHeight
+                             + (zonesColumn.visible ? 0 : 44 + 20) // compact zone picker + its spacing
+                             + 20 // spacing above the Queue
+                             + queuePanel.Layout.minimumHeight)
                    + shadowMargin * 2
 
     property var selectedZone: null
@@ -184,57 +179,12 @@ ApplicationWindow {
     Binding {
         target: BrowseGrid
         property: "windowWidth"
-        value: window.width / UiScale.zoom
+        value: window.width
     }
 
-    // Whole-UI zoom: applied by UiZoom.cpp as the window's device pixel
-    // ratio, so UiScale.zoom stays 1 and the zoom transforms below (zoomRoot,
-    // the overlay, the drag layer) are no-ops.
-    Binding {
-        target: UiScale
-        property: "devicePixelRatio"
-        value: window.Screen.devicePixelRatio
-    }
-
-    // Popups/menus/dialogs live in the window's overlay layer, outside
-    // zoomRoot, so it gets the same logical-size-then-scale treatment.
-    //
-    // Its size can't be a plain Binding: ApplicationWindow itself resets
-    // the overlay to the real window size on every resize, and depending
-    // on ordering that can land after the Binding's own update -- leaving
-    // the overlay unzoomed, so centered dialogs (About, Sign In, New
-    // Playlist) sit off-center and run off the window. Re-assert it
-    // whenever anything (including that reset) changes it instead.
-    function syncOverlaySize() {
-        const overlay = window.Overlay.overlay
-        const w = window.width / UiScale.zoom
-        const h = window.height / UiScale.zoom
-        if (overlay.width !== w)
-            overlay.width = w
-        if (overlay.height !== h)
-            overlay.height = h
-    }
-    onWidthChanged: syncOverlaySize()
-    onHeightChanged: syncOverlaySize()
-    Connections {
-        target: UiScale
-        function onZoomChanged() { window.syncOverlaySize() }
-    }
-    Connections {
-        target: window.Overlay.overlay
-        function onWidthChanged() { window.syncOverlaySize() }
-        function onHeightChanged() { window.syncOverlaySize() }
-    }
-    Binding {
-        target: window.Overlay.overlay
-        property: "transformOrigin"
-        value: Item.TopLeft
-    }
-    Binding {
-        target: window.Overlay.overlay
-        property: "scale"
-        value: UiScale.zoom
-    }
+    // Whole-UI zoom (Ctrl+wheel, Ctrl+=/-/0): applied by UiZoom.cpp as the
+    // window's device pixel ratio, so the window's own size is already in
+    // zoomed units and everything lays out and renders accordingly.
 
     Shortcut {
         sequences: [StandardKey.ZoomIn, "Ctrl+="]
@@ -291,7 +241,6 @@ ApplicationWindow {
 
     Component.onCompleted: {
         restoreSelectedZone()
-        syncOverlaySize()
     }
 
     // Drives the window-wide dim behind an open ActionMenu (see
@@ -336,12 +285,7 @@ ApplicationWindow {
         // whichever card started the drag.
         Item {
             id: dragOverlayLayer
-            // Zoomed like zoomRoot, so the ghost matches the card it was
-            // lifted from.
-            width: parent.width / UiScale.zoom
-            height: parent.height / UiScale.zoom
-            scale: UiScale.zoom
-            transformOrigin: Item.TopLeft
+            anchors.fill: parent
             z: 9999
 
             // Shared by every ZoneGroupCard (via ZonesPanel/ZoneGroupList)
@@ -370,18 +314,9 @@ ApplicationWindow {
                 shadowVerticalOffset: 3
             }
 
-            // The whole-UI zoom (UiScale.zoom): content is laid out at the
-            // background's size divided by the zoom, then drawn scaled back
-            // up to fill it. Everything inside lays out against that
-            // smaller logical size -- that's what reflows the columns.
-            // background itself (shadow, rounded corners), the resize
-            // border and the menu dim stay at real window pixels.
             Item {
-                id: zoomRoot
-                width: parent.width / UiScale.zoom
-                height: parent.height / UiScale.zoom
-                scale: UiScale.zoom
-                transformOrigin: Item.TopLeft
+                id: contentRoot
+                anchors.fill: parent
 
                 ColumnLayout {
                     anchors.fill: parent
@@ -421,14 +356,14 @@ ApplicationWindow {
                         readonly property int zonesPreferredWidth: Math.round(280 * UiScale.factor)
                         readonly property int visibleGapWidth: zonesColumn.visible ? spacing * 2 : spacing
                         readonly property int compactBrowsePreferredWidth:
-                            zoomRoot.width - outerMargins - spacing - nowPlaying.minimumCompactWidth
+                            contentRoot.width - outerMargins - spacing - nowPlaying.minimumCompactWidth
                             >= BrowseGrid.outerWidthFor(4)
                                 ? BrowseGrid.outerWidthFor(4)
                                 : BrowseGrid.minimumColumnWidth
                         readonly property int browsePreferredWidth:
                             zonesColumn.visible ? BrowseGrid.idealWidth : compactBrowsePreferredWidth
                         readonly property int availableNowPlayingWidth:
-                            zoomRoot.width - outerMargins - visibleGapWidth
+                            contentRoot.width - outerMargins - visibleGapWidth
                             - (zonesColumn.visible ? zonesPreferredWidth : 0)
                             - browsePreferredWidth
                         readonly property int nowPlayingPreferredWidth:
@@ -456,7 +391,7 @@ ApplicationWindow {
                             // persist a little too long, so Browse got clipped on
                             // the right and lost its gutter before compact mode
                             // took over.
-                            visible: zoomRoot.width >= parent.wideLayoutRequiredWidth
+                            visible: contentRoot.width >= parent.wideLayoutRequiredWidth
                             onVisibleChanged: {
                                 if (visible)
                                     window.compactZonesExpanded = false

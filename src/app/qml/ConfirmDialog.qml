@@ -30,7 +30,6 @@ Popup {
         color: Theme.popupBackground
 
         layer.enabled: true
-        layer.textureSize: UiScale.layerSize(width, height)
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: Theme.shadowPopup

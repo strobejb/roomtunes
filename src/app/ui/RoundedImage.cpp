@@ -7,60 +7,21 @@
 #include <QPainter>
 #include <QPainterPath>
 #include <QQmlFile>
-#include <QSet>
 #include <QSvgRenderer>
 
 namespace RoomTunes
 {
-
-namespace
-{
-qreal                 s_renderZoom = 1.0;
-QSet<RoundedImage *> &instances()
-{
-    static QSet<RoundedImage *> set;
-    return set;
-}
-} // namespace
 
 RoundedImage::RoundedImage(QQuickItem *parent) : QQuickPaintedItem(parent)
 {
     setAntialiasing(true);
     setMipmap(true);
     setOpaquePainting(false);
-    instances().insert(this);
 }
 
 RoundedImage::~RoundedImage()
 {
-    instances().remove(this);
     cancelPendingReply();
-}
-
-void RoundedImage::setRenderZoom(qreal zoom)
-{
-    if (qFuzzyCompare(s_renderZoom, zoom))
-        return;
-
-    s_renderZoom = zoom;
-    for (RoundedImage *image : std::as_const(instances()))
-        image->applyRenderZoom();
-}
-
-void RoundedImage::geometryChange(const QRectF &newGeometry, const QRectF &oldGeometry)
-{
-    QQuickPaintedItem::geometryChange(newGeometry, oldGeometry);
-    if (newGeometry.size() != oldGeometry.size())
-        applyRenderZoom();
-}
-
-// paint() still draws in item coordinates -- QQuickPaintedItem scales the
-// painter to fit textureSize. The device pixel ratio is applied on top by
-// Qt itself, so only the zoom needs accounting for here.
-void RoundedImage::applyRenderZoom()
-{
-    setTextureSize((size() * s_renderZoom).toSize());
-    update();
 }
 
 void RoundedImage::setSource(const QUrl &source)

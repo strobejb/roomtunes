@@ -340,7 +340,6 @@ Item {
                             radius: 6
                             antialiasing: true
                             layer.enabled: true
-                            layer.textureSize: UiScale.layerSize(width, height)
                             layer.samples: 4
                             color: Theme.placeholderBackground
                             visible: artImage.status !== RoundedImage.Ready

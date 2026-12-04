@@ -94,7 +94,6 @@ Item {
                 radius: root.circularIcon ? width / 2 : 6
                 antialiasing: true
                 layer.enabled: true
-                layer.textureSize: UiScale.layerSize(width, height)
                 layer.samples: 4
                 color: Theme.placeholderBackground
                 visible: iconImage.status !== RoundedImage.Ready

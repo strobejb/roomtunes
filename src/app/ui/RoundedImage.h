@@ -55,22 +55,12 @@ class RoundedImage : public QQuickPaintedItem
 
     void paint(QPainter *painter) override;
 
-    // The app-wide UI zoom (AppSettings::uiZoom). Main.qml zooms the whole
-    // scene with an Item.scale transform, but a QQuickPaintedItem rasterizes
-    // at its own unscaled size, so without this album art would be drawn
-    // small and stretched (soft) whenever the zoom is above 100%.
-    static void setRenderZoom(qreal zoom);
-
-  protected:
-    void geometryChange(const QRectF &newGeometry, const QRectF &oldGeometry) override;
-
   signals:
     void sourceChanged();
     void radiusChanged();
     void statusChanged();
 
   private:
-    void applyRenderZoom();
     void load();
     void cancelPendingReply();
     bool loadSvg(const QByteArray &data);

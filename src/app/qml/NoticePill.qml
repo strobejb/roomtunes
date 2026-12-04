@@ -21,10 +21,8 @@ Item {
         hideTimer.restart()
     }
 
-    width: Math.min(pill.implicitWidth, parent ? parent.width / UiScale.zoom - 40 : pill.implicitWidth)
+    width: Math.min(pill.implicitWidth, parent ? parent.width - 40 : pill.implicitWidth)
     height: pill.implicitHeight
-    scale: UiScale.zoom
-    transformOrigin: Item.Bottom
     visible: opacity > 0
     opacity: shown ? 1 : 0
     // Slides up from just below its resting place.
@@ -53,7 +51,6 @@ Item {
         color: Theme.popupBackground
 
         layer.enabled: true
-        layer.textureSize: UiScale.layerSize(width, height)
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: Theme.shadowPopup

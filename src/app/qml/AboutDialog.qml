@@ -24,7 +24,6 @@ Popup {
         color: Theme.popupBackground
 
         layer.enabled: true
-        layer.textureSize: UiScale.layerSize(width, height)
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: Theme.shadowPopup
@@ -144,8 +143,10 @@ Popup {
             Layout.preferredWidth: 128
             Layout.preferredHeight: 128
             source: "../resources/icons/app.png"
-            sourceSize.width: Math.ceil(128 * UiScale.zoom * UiScale.devicePixelRatio)
-            sourceSize.height: Math.ceil(128 * UiScale.zoom * UiScale.devicePixelRatio)
+            // A PNG, so the device pixel ratio (which includes the UI
+            // zoom) isn't applied to sourceSize for us.
+            sourceSize.width: Math.ceil(128 * Screen.devicePixelRatio)
+            sourceSize.height: Math.ceil(128 * Screen.devicePixelRatio)
             fillMode: Image.PreserveAspectFit
             smooth: true
             mipmap: true
